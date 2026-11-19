@@ -51,26 +51,26 @@ export default function Overview({ onNext, setSubmit }) {
 
   return (
     <form onSubmit={formik.handleSubmit} className="min-h-screen font-sans max-w-6xl mx-auto py-10">
-      <h2 className="text-2xl font-bold mb-6">Overview</h2>
+      <h2 className="text-2xl font-semibold mb-6">Overview</h2>
 
 
       <section className="bg-white/40 p-6 rounded-2xl border border-white/50 mb-6">
-        <h3 className="font-bold text-gray-800 mb-4">Strengths</h3>
+        <h3 className="font-semibold text-ink mb-4">Strengths</h3>
         <div className="space-y-3">
           {formik.values.strengths.map((item, index) => (
             <div key={index} className="flex items-center gap-3">
-              <span className="text-gray-800 font-bold w-4">{index + 1}</span>
-              <div className="flex items-center flex-grow bg-white rounded-xl border border-gray-50 shadow-sm px-2">
-                <FiMoreVertical className="text-gray-300 cursor-grab" />
+              <span className="text-ink font-semibold w-4">{index + 1}</span>
+              <div className="flex items-center flex-grow bg-white/70 rounded-xl border border-ink-900/[0.12] shadow-card px-2">
+                <FiMoreVertical className="text-ink-300 cursor-grab" />
                 <input
                   type="text"
                   value={item}
                   onChange={(e) => updateItem("strengths", index, e.target.value)}
                   placeholder="Enter strength"
-                  className="w-full p-3 outline-none text-sm text-gray-700"
+                  className="w-full p-3 outline-none text-sm text-ink-700"
                   maxLength={150}
                 />
-                <div className="text-red-500 text-xs">{formik.errors.strengths?.[index]}</div>
+                <div className="text-red-600 text-xs">{formik.errors.strengths?.[index]}</div>
               </div>
               <button
                 type="button"
@@ -86,7 +86,7 @@ export default function Overview({ onNext, setSubmit }) {
                 <button
                   type="button"
                   onClick={() => addItem("strengths")}
-                  className="p-3 rounded-xl border border-gray-100 bg-white text-emerald-500 hover:bg-emerald-50 transition-colors"
+                  className="p-3 rounded-xl border border-ink-900/[0.12] bg-white/70 text-emerald-500 hover:bg-emerald-50 transition-colors"
                 >
                   <FiPlus size={18} />
                 </button>
@@ -98,22 +98,22 @@ export default function Overview({ onNext, setSubmit }) {
 
 
       <section className="bg-white/40 p-6 rounded-2xl border border-white/50">
-        <h3 className="font-bold text-gray-800 mb-4">Weaknesses</h3>
+        <h3 className="font-semibold text-ink mb-4">Weaknesses</h3>
         <div className="space-y-3">
           {formik.values.weaknesses.map((item, index) => (
             <div key={index} className="flex items-center gap-3">
-              <span className="text-gray-800 font-bold w-4">{index + 1}</span>
-              <div className="flex items-center flex-grow bg-white rounded-xl border border-gray-50 shadow-sm px-2">
-                <FiMoreVertical className="text-gray-300 cursor-grab" />
+              <span className="text-ink font-semibold w-4">{index + 1}</span>
+              <div className="flex items-center flex-grow bg-white/70 rounded-xl border border-ink-900/[0.12] shadow-card px-2">
+                <FiMoreVertical className="text-ink-300 cursor-grab" />
                 <input
                   type="text"
                   value={item}
                   onChange={(e) => updateItem("weaknesses", index, e.target.value)}
                   placeholder="Enter weakness"
-                  className="w-full p-3 outline-none text-sm text-gray-700"
+                  className="w-full p-3 outline-none text-sm text-ink-700"
                   maxLength={150}
                 />
-                <div className="text-red-500 text-xs">{formik.errors.weaknesses?.[index]}</div>
+                <div className="text-red-600 text-xs">{formik.errors.weaknesses?.[index]}</div>
               </div>
               <button
                 type="button"
@@ -129,7 +129,7 @@ export default function Overview({ onNext, setSubmit }) {
                 <button
                   type="button"
                   onClick={() => addItem("weaknesses")}
-                  className="p-3 rounded-xl border border-gray-100 bg-white text-emerald-500 hover:bg-emerald-50 transition-colors"
+                  className="p-3 rounded-xl border border-ink-900/[0.12] bg-white/70 text-emerald-500 hover:bg-emerald-50 transition-colors"
                 >
                   <FiPlus size={18} />
                 </button>

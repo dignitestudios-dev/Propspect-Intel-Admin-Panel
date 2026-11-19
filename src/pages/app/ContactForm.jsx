@@ -1,8 +1,11 @@
 import { useState } from "react";
-import { BiSolidNotification } from "react-icons/bi";
-import { FiSearch } from "react-icons/fi";
-import { HiOutlineSelector } from "react-icons/hi";
-import { bin, eye, sms } from "../../assets/export";
+import { Search, Eye, Reply, Trash2, Inbox } from "lucide-react";
+import Section, { PageHeader } from "../../ui/Section";
+import Badge from "../../ui/Badge";
+import Button from "../../ui/Button";
+import EmptyState from "../../ui/EmptyState";
+import Segmented from "../../ui/Segmented";
+import { TABLE, THEAD, TH, TR, TD } from "../../ui/table";
 import MessageDetailModal from "../../components/app/ContactForm/MessageDetailModal";
 import MessageReplyModal from "../../components/app/ContactForm/MessageReplyModal";
 import DeleteModal from "../../components/global/DeleteModal";
@@ -45,13 +48,17 @@ const ContactForm = () => {
     staleTime: 1000 * 60 * 5,
 
   });
-  const { data: contactbyId, isLoading: contactbyIdLoading, refetch: fetchById } = useQuery({
+  const { data: contactData, isLoading: contactbyIdLoading, isError: contactbyIdError, refetch: fetchById } = useQuery({
     queryKey: ["contactbyId", selectedId],
     queryFn: () => getContactById(selectedId),
     enabled: !!selectedId,
     keepPreviousData: true,
     staleTime: 1000 * 60 * 5,
   });
+  // Only trust the record that matches the selected row, and tell the modals while it is still loading.
+  const contactbyId = contactData?._id === selectedId ? contactData : undefined;
+  const contactDetailLoading = !!selectedId && !contactbyId && !contactbyIdError;
+
   const handleDelete = async () => {
     setDeleteLoading(true)
     try {
@@ -80,220 +87,170 @@ const ContactForm = () => {
     }
   };
   return (
-    <div className="w-full min-h-screen p-4 font-sans">
+    <div className="w-full space-y-5">
+      <PageHeader title="Contact queries" description="Manage and respond to customer inquiries." />
 
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <div>
-            <div className="flex items-center gap-2 text-sm text-gray-400">
-              <BiSolidNotification className="text-2xl text-black" />
-              <span className="text-xl font-semibold text-gray-900 mt-1">
-                Contact Query Management
-              </span>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {contactStatsLoading ? (
+          <StatsSkeleton count={3} />
+        ) : (
+          [
+            { label: "New queries", value: contactstats?.newQueries },
+            { label: "Replied", value: contactstats?.repliedQueries },
+            { label: "This week", value: contactstats?.thisWeekQueries },
+          ].map((item, i) => (
+            <div key={i} className="card p-4">
+              <p className="text-[13px] text-ink-500">{item.label}</p>
+              <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">{item.value ?? 0}</p>
             </div>
-
-
-
-            <p className="text-sm px-9 text-gray-500">
-              Manage and respond to customer inquiries
-            </p>
-          </div>
-        </div>
+          ))
+        )}
       </div>
 
-      <div className=" border border-white rounded-xl p-3 shadow-sm">
-        <div className="border-2 border-white p-4 rounded-xl bg-white bg-opacity-30">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 ">
-            {contactStatsLoading ? (
-              <StatsSkeleton count={3} />
-            ) : (
-
-              [
-                { label: "New Queries", value: contactstats?.newQueries },
-                { label: "Replied", value: contactstats?.repliedQueries },
-                { label: "This Week", value: contactstats?.thisWeekQueries },
-              ].map((item, i) => (
-                <div
-                  key={i}
-                  className="border border-white pt-3 pb-1 rounded-xl shadow-sm  text-center bg-gray-100 bg-opacity-30"
-                >
-                  <div className="flex flex-col gap-4">
-                    <p className="text-sm  text-[#302C2C] ">{item.label}</p>
-                    <h2 className="text-[24px] font-bold text-gray-900">
-                      {item.value}
-                    </h2>
-                  </div>
-                </div>
-              ))
-
-
-            )}
-          </div>
-        </div>
-
-
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 my-2">
-          <div className="flex bg-[#eaeaf8] p-1 rounded-xl w-fit ">
-            {["All", "Replied"].map((tab) => (
-              <button
-                key={tab}
-                onClick={() => handleTabChange(tab)}
-                className={`px-8 py-2 text-sm font-medium rounded-lg transition-all min-w-[200px] ${activeTab === tab
-                  ? "bg-white text-[#1A202C] shadow-sm"
-                  : "text-gray-500 hover:text-gray-700"
-                  }`}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
-
-          <div className="relative w-full md:w-96">
-            <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 size-5" />
+      <Section title="Inbox" flush>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-900/10 px-4 py-3">
+          <Segmented
+            label="Query status"
+            value={activeTab}
+            onChange={handleTabChange}
+            options={[
+              { value: "All", label: "All" },
+              { value: "Replied", label: "Replied" },
+            ]}
+          />
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
             <input
-              type="text"
-              placeholder="Search"
+              type="search"
+              placeholder="Search queries"
+              aria-label="Search queries"
               onChange={(e) => setSearch(e.target.value)}
               value={search}
-              className="w-full pl-12 pr-4 py-2.5 bg-white border border-transparent rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm placeholder-gray-400"
+              className="h-8 w-56 rounded-lg border border-ink-900/[0.12] bg-white/70 pl-9 pr-3 text-[13px] text-ink shadow-card placeholder:text-ink-400 focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20"
             />
           </div>
         </div>
 
+        <div className="overflow-x-auto">
+          <table className={TABLE}>
+            <thead className={THEAD}>
+              <tr>
+                <th className={TH}>Contact</th>
+                <th className={TH}>{activeTab === "All" ? "Message preview" : "Original message"}</th>
+                <th className={TH}>{activeTab === "All" ? "Status" : "Reply"}</th>
+                <th className={TH}>Date</th>
+                <th className={`${TH} text-right`}>Actions</th>
+              </tr>
+            </thead>
 
-        <div className="overflow-x-auto border border-gray-200 rounded-xl">
+            <tbody>
+              {isLoading ? (
+                <TableSkeleton rows={5} columns={5} />
+              ) : data?.data?.length === 0 ? (
+                <tr>
+                  <td colSpan="5">
+                    <EmptyState icon={Inbox} title="No queries found">
+                      {search ? "Try a different name or email." : "New contact queries will appear here."}
+                    </EmptyState>
+                  </td>
+                </tr>
+              ) : (
+                data?.data?.map((item) => (
+                  <tr key={item._id} className={`${TR} align-top`}>
+                    <td className={TD}>
+                      <p className="font-medium text-ink">{item.name}</p>
+                      <p className="text-[13px] text-ink-500">{item.email}</p>
+                    </td>
 
-          <div className="grid grid-cols-5 gap-4 px-6 py-4 bg-white bg-opacity-30 border-b border-gray-200">
-            <div className="font-semibold text-sm">Contact</div>
+                    <td className={`${TD} max-w-xs whitespace-pre-wrap break-words leading-relaxed`}>
+                      <span className="line-clamp-3">{item.message}</span>
+                    </td>
 
-            {activeTab === "All" ? (
-              <div className="font-semibold text-sm">Message Preview</div>
-            ) : (
-              <div className="font-semibold text-sm text-center">Original Message</div>
-            )}
+                    {activeTab === "All" ? (
+                      <td className={TD}>
+                        <Badge tone={item.emailStatus === "Replied" ? "success" : "warn"}>{item.emailStatus}</Badge>
+                      </td>
+                    ) : (
+                      <td className={`${TD} max-w-xs whitespace-pre-wrap break-words leading-relaxed`}>
+                        {item.reply ? (
+                          <span className="line-clamp-3">{item.reply}</span>
+                        ) : (
+                          <span className="italic text-ink-400">No reply yet</span>
+                        )}
+                      </td>
+                    )}
 
-            {activeTab === "All" ? (
-              <div className="font-semibold text-sm text-center">
-                <div className="flex items-center justify-center gap-1 cursor-pointer">
-                  Status <HiOutlineSelector />
-                </div>
-              </div>
-            ) : (
-              <div className="font-semibold text-sm text-center">Reply</div>
-            )}
+                    <td className={`${TD} whitespace-nowrap`}>
+                      {formatDate(activeTab === "All" ? item.createdAt : item.updatedAt)}
+                    </td>
 
-            <div className="font-semibold text-sm text-center">Date</div>
-            <div className="font-semibold text-sm text-center">Action</div>
-          </div>
-
-
-          <div className="space-y-4">
-            {isLoading ? (
-              <TableSkeleton />
-            ) : data?.data?.length === 0 ? (
-              <div className="text-center p-10 ">No Data Found</div>
-            ) : (
-              data?.data?.map((item) => (
-                <div
-                  key={item._id}
-                  className="grid grid-cols-5 gap-4 px-6 pt-2 hover:bg-blue-50/30 transition-colors border-t border-[#E3E3E3]"
-                >
-
-                  <div className="font-medium text-[#2D3748] text-sm flex flex-col">
-                    <h2 className="text-gray-900 font-semibold">{item.name}</h2>
-                    <p className="text-[#302C2C] text-[14px]">{item.email}</p>
-                  </div>
-
-
-                  <div className="text-[#302C2C] text-sm leading-relaxed break-words whitespace-pre-wrap">
-                    {item.message}
-                  </div>
-
-
-                  {activeTab === "All" ? (
-                    <div className="text-center mt-4">
-                      <button className="bg-gray-50 border border-gray-100 px-8 py-2 rounded-xl text-sm inline-flex items-center gap-2">
-                        <p
-                          className={`${item.emailStatus === "Replied"
-                            ? "text-green-500"
-                            : "text-[#E57E25]"
-                            } text-[14px]`}
+                    <td className={TD}>
+                      <div className="flex items-center justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`View message from ${item.name}`}
+                          title="View"
+                          onClick={() => {
+                            if (item.emailStatus === "Replied") {
+                              setSelectedId(item?._id);
+                              setViewReply(true);
+                              fetchById();
+                            } else {
+                              setSelectedId(item?._id);
+                              setViewMessage(true);
+                              fetchById();
+                            }
+                          }}
                         >
-                          {item.emailStatus}
-                        </p>
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="text-[#302C2C] text-sm text-center border-l-2 border-[#E3E3E3] break-words whitespace-pre-wrap px-2">
-                      {item.reply ? (
-                        item.reply
-                      ) : (
-                        <span className="italic">No reply yet</span>
-                      )}
-                    </div>
-                  )}
+                          <Eye className="h-4 w-4" />
+                        </Button>
 
+                        {activeTab === "All" && item.emailStatus === "Pending" && (
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={`Reply to ${item.name}`}
+                            title="Reply"
+                            onClick={() => {
+                              setSelectedId(item?._id);
+                              setViewMessage(false);
+                              setReplyMessage(true);
+                            }}
+                          >
+                            <Reply className="h-4 w-4" />
+                          </Button>
+                        )}
 
-                  <div className="text-center text-[#302C2C] text-sm py-2 mt-4">
-                    {formatDate(
-                      activeTab === "All" ? item.createdAt : item.updatedAt
-                    )}
-                  </div>
-
-
-                  <div className="flex justify-center gap-4 py-2 mt-4">
-                    <div
-                      onClick={() => {
-                        if (item.emailStatus === "Replied") {
-                          setSelectedId(item?._id);
-                          setViewReply(true);
-                          fetchById()
-                        } else {
-                          setSelectedId(item?._id);
-                          setViewMessage(true);
-                          fetchById()
-
-                        }
-                      }}
-                      className="cursor-pointer p-1 w-6 h-6 hover:bg-blue-100 rounded-full"
-                    >
-                      <img src={eye} alt="view" />
-                    </div>
-
-                    {activeTab === "All" && item.emailStatus === "Pending" && (
-                      <div
-                        onClick={() => {
-                          setSelectedId(item?._id);
-                          setViewMessage(false);
-                          setReplyMessage(true);
-                        }}
-                        className="cursor-pointer p-1 w-6 h-6 hover:bg-blue-100 rounded-full"
-                      >
-                        <img src={sms} alt="reply" />
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`Delete message from ${item.name}`}
+                          title="Delete"
+                          className="hover:!bg-red-50 hover:!text-red-600"
+                          onClick={() => {
+                            setSelectedId(item?._id);
+                            setIsDelete(true);
+                          }}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                       </div>
-                    )}
-
-                    <div
-                      onClick={() => {
-
-                        setSelectedId(item?._id)
-                        setIsDelete(true)
-                      }}
-                      className="cursor-pointer p-1 w-6 h-6 hover:bg-red-100 rounded-full"
-                    >
-                      <img src={bin} alt="delete" />
-                    </div>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+        <div className="border-t border-ink-900/10 px-4 pb-3">
           <Pagination
             pagination={data?.pagination || { currentPage: 1, totalPages: 1 }}
             onPageChange={handlePageChange}
           />
         </div>
-      </div>
+      </Section>
+
       {viewMessage && (
         <MessageDetailModal
           isOpen={viewMessage}
@@ -305,6 +262,7 @@ const ContactForm = () => {
             setReplyMessage(true);
           }}
           contactDetail={contactbyId}
+          loading={contactDetailLoading}
         />
       )}
       {viewReply && (
@@ -316,6 +274,7 @@ const ContactForm = () => {
           title="Email verified"
           description="Your email has been verified successfully."
           contactDetail={contactbyId}
+          loading={contactDetailLoading}
         />
       )}
       {replyMessage && (
@@ -329,6 +288,7 @@ const ContactForm = () => {
             setIsSuccess(true);
           }}
           contactDetail={contactbyId}
+          loading={contactDetailLoading}
         />
       )}
       {isSuccess && (
@@ -336,8 +296,8 @@ const ContactForm = () => {
           onClick={() => {
             setIsSuccess(false);
           }}
-          title={"Mail Sent"}
-          message={"Mail has been sent to user."}
+          title={"Mail sent"}
+          message={"Mail has been sent to the user."}
         />
       )}
       {isDelete && (
@@ -348,8 +308,8 @@ const ContactForm = () => {
           }}
           loading={deleteloading}
           onNext={handleDelete}
-          message={"Message will be deleted"}
-          title={"Delete Message"}
+          message={"This message will be permanently deleted."}
+          title={"Delete message?"}
         />
       )}
     </div>

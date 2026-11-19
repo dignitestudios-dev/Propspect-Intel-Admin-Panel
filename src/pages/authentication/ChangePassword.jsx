@@ -2,9 +2,9 @@ import React, { useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useNavigate } from "react-router";
-import { FiLoader } from "react-icons/fi";
-import { FaRegEye, FaRegEyeSlash } from "react-icons/fa";
-import { Logo } from "../../assets/export";
+import { Eye, EyeOff } from "lucide-react";
+import { TextField } from "../../ui/Field";
+import Button from "../../ui/Button";
 import { ErrorToast, SuccessToast } from "../../components/global/Toaster";
 import axiosinstance from "../../axios";
 import Cookies from 'js-cookie'
@@ -56,94 +56,58 @@ const ChangePassword = () => {
       },
     });
 
+  const eye = (visible, toggle, label) => (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={visible ? `Hide ${label}` : `Show ${label}`}
+      className="rounded-md p-2 text-ink-400 transition-colors hover:text-ink"
+    >
+      {visible ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+    </button>
+  );
+
   return (
+    <div>
+      <h2 className="text-xl font-semibold text-ink">Choose a new password</h2>
+      <p className="mt-1.5 text-[13px] leading-relaxed text-ink-500">
+        Use at least 8 characters with upper and lower case letters, a number and a symbol.
+      </p>
 
-    <div className="relative w-full max-w-lg mx-4 rounded-2xl overflow-hidden shadow-2xl bg-black/30 backdrop-blur-md border border-white/20 p-8 md:p-10 lg:p-4">
+      <form className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
+        <TextField
+          size="lg"
+          label="New password"
+          type={isPasswordVisible ? "text" : "password"}
+          name="password"
+          autoComplete="new-password"
+          value={values.password}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          placeholder="Enter new password"
+          error={errors.password && touched.password ? errors.password : ""}
+          trailing={eye(isPasswordVisible, () => setIsPasswordVisible((prev) => !prev), "password")}
+        />
 
+        <TextField
+          size="lg"
+          label="Confirm password"
+          type={isConfirmPasswordVisible ? "text" : "password"}
+          name="confirmPassword"
+          autoComplete="new-password"
+          value={values.confirmPassword}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          placeholder="Confirm new password"
+          error={errors.confirmPassword && touched.confirmPassword ? errors.confirmPassword : ""}
+          trailing={eye(isConfirmPasswordVisible, () => setIsConfirmPasswordVisible((prev) => !prev), "password confirmation")}
+        />
 
-      <div className="flex flex-col items-center text-center mb-6">
-        <img src={Logo} alt="logo" className="w-28 h-28 md:w-32 md:h-32 object-contain mb-4" />
-        <h1 className="text-2xl md:text-3xl font-extrabold text-white drop-shadow-md">
-          Change Password
-        </h1>
-        <p className="mt-2 text-white/80 text-sm md:text-base">
-          Enter your new password and confirm it
-        </p>
-      </div>
-
-      <form className="w-full space-y-6" onSubmit={handleSubmit}>
-
-
-        <div>
-          <label className="text-white text-sm md:text-base font-light mb-1 block">
-            Password
-          </label>
-
-          <div className="relative">
-            <input
-              type={isPasswordVisible ? "text" : "password"}
-              name="password"
-              value={values.password}
-              onChange={handleChange}
-              onBlur={handleBlur}
-              placeholder="Enter new password"
-              className={`w-full px-3 py-3 md:py-4 pr-10 rounded-md text-white placeholder-white/60 bg-white/10 border ${errors.password && touched.password ? "border-red-500" : "border-white/20"
-                } focus:outline-none focus:ring-2 focus:ring-[#0b89c6] text-sm md:text-base`}
-            />
-
-            <button
-              type="button"
-              onClick={() => setIsPasswordVisible((prev) => !prev)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-white"
-            >
-              {isPasswordVisible ? <FaRegEye size={18} /> : <FaRegEyeSlash size={18} />}
-            </button>
-          </div>
-
-          {errors.password && touched.password && (
-            <p className="text-red-500 text-xs md:text-sm mt-1">{errors.password}</p>
-          )}
-        </div>
-
-        <div>
-
-          <label className="text-white text-sm md:text-base font-light mb-1 block">Confirm Password</label>
-          <div className="relative">
-            <input
-              type={isConfirmPasswordVisible ? "text" : "password"}
-              name="confirmPassword"
-              value={values.confirmPassword}
-              onChange={handleChange}
-              onBlur={handleBlur}
-              placeholder="Confirm new password"
-              className={`w-full px-3 py-3 md:py-4 pr-10 rounded-md text-white placeholder-white/60 bg-white/10 border ${errors.confirmPassword && touched.confirmPassword ? "border-red-500" : "border-white/20"
-                } focus:outline-none focus:ring-2 focus:ring-[#0b89c6] text-sm md:text-base`}
-            />
-            <button
-              type="button"
-              onClick={() => setIsConfirmPasswordVisible((prev) => !prev)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-white"
-            >
-              {isConfirmPasswordVisible ? <FaRegEye size={18} /> : <FaRegEyeSlash size={18} />}
-            </button>
-            {errors.confirmPassword && touched.confirmPassword && (
-              <p className="text-red-500 text-xs md:text-sm mt-1">{errors.confirmPassword}</p>
-            )}
-          </div>
-        </div>
-
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full flex items-center justify-center py-3 md:py-4 bg-[#0b89c6] rounded-md text-white font-semibold shadow-inner hover:bg-[#0972a0] transition-colors duration-200 disabled:opacity-70 text-sm md:text-base"
-        >
-          {loading && <FiLoader className="animate-spin mr-2" size={20} />}
-          {loading ? "Changing..." : "Change Password"}
-        </button>
+        <Button type="submit" variant="primary" size="lg" className="w-full" loading={loading}>
+          {loading ? "Changing" : "Change password"}
+        </Button>
       </form>
     </div>
-
   );
 };
 

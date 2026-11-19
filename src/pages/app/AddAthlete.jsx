@@ -1,5 +1,7 @@
-import React, { useEffect, useState } from "react";
-import { FiArrowLeft, FiChevronRight } from "react-icons/fi";
+import React, { useEffect, useRef, useState } from "react";
+import { useStore } from "react-redux";
+import { ArrowLeft, Check, Save } from "lucide-react";
+import Button from "../../ui/Button";
 import BasicInfo from "../../components/athlete/BasicInfo";
 import Family from "../../components/athlete/Family";
 import Athlete from "../../components/athlete/Athlete";
@@ -42,6 +44,8 @@ export default function AthleteFormManager() {
   const [successType, setSuccessType] = useState("");
   const { id } = useParams();
   const dispatch = useAppDispatch();
+  const store = useStore();
+  const saveAfterSubmit = useRef(false);
 
   console.log(id, "id")
   const isEdit = !!id;
@@ -59,6 +63,12 @@ export default function AthleteFormManager() {
     }
   }, [data]);
   const handleNext = () => {
+    // "Save changes" from any step: the current step has just validated, so save instead of moving on.
+    if (saveAfterSubmit.current) {
+      saveAfterSubmit.current = false;
+      handleCreate();
+      return;
+    }
     const currentIndex = TABS.indexOf(activeTab);
     if (currentIndex < TABS.length - 1) {
       setActiveTab(TABS[currentIndex + 1]);
@@ -73,8 +83,18 @@ export default function AthleteFormManager() {
       setActiveTab(TABS[currentIndex - 1]);
     }
   };
+  const handleSaveNow = () => {
+    saveAfterSubmit.current = true;
+    Promise.resolve(submitCurrentForm()).finally(() => {
+      saveAfterSubmit.current = false;
+    });
+  };
+
   const handleCreate = async (overviewValues) => {
     const fd = new FormData();
+    // Read the store directly: the step that just submitted has updated it but this closure may be stale.
+    const formData = store.getState().athleteForm.formData;
+    overviewValues = overviewValues || formData.overview || {};
 
     try {
       setLoading(true);
@@ -217,76 +237,81 @@ export default function AthleteFormManager() {
   };
 
   return (
-    <div className="min-h-screen p-2 font-sans">
-      <div className="mb-6  mx-auto">
-        <button className="flex items-center gap-2 text-gray-800 hover:text-black mb-2 font-bold text-lg">
-          <FiArrowLeft size={18} onClick={() => navigate(-1)} />
-          Add athlete
+    <div className="w-full space-y-5">
+      <div>
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="mb-2 inline-flex items-center gap-1.5 rounded-md py-1 text-[13px] font-medium text-ink-600 transition-colors hover:text-ink"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back
         </button>
-        <p className="text-gray-500 text-sm ml-6">
-          Create a comprehensive athlete profile with all relevant information
+        <h1 className="text-xl font-semibold text-ink">{mode === "edit" ? "Edit athlete" : "Add athlete"}</h1>
+        <p className="mt-0.5 text-[13px] text-ink-500">
+          Create a comprehensive athlete profile with all relevant information.
         </p>
       </div>
-      <div className="border-2 border-gray-200 p-4 rounded-xl">
-        <div className="bg-[#E3E3E3] bg-opacity-10  rounded-2xl p-2 shadow-sm border border-white flex items-center justify-between mb-8 overflow-x-auto max-w-6xl mx-auto">
-          {TABS.map((tab, index) => (
-            <React.Fragment key={tab}>
+
+      <ol className="card flex items-center gap-1 overflow-x-auto p-2" aria-label="Form steps">
+        {TABS.map((tab, index) => {
+          const current = activeTab === tab;
+          const done = TABS.indexOf(activeTab) > index;
+          return (
+            <li key={tab} className="flex flex-1 items-center">
               <button
+                type="button"
                 onClick={() => setActiveTab(tab)}
-                className={`px-5 py-2 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${activeTab === tab
-                  ? " text-black font-extrabold"
-                  : "text-gray-400 hover:text-gray-600"
-                  }`}
+                aria-current={current ? "step" : undefined}
+                className={`flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-[13px] font-medium transition-colors ${
+                  current ? "bg-white text-ink shadow-card" : "text-ink-500 hover:text-ink"
+                }`}
               >
+                <span
+                  className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold ${
+                    current ? "bg-signal text-white" : done ? "bg-emerald-500 text-white" : "bg-ink-100 text-ink-500"
+                  }`}
+                >
+                  {done ? <Check className="h-3 w-3" /> : index + 1}
+                </span>
                 {tab}
               </button>
-              {index < TABS.length - 1 && (
-                <FiChevronRight className="text-gray-300 flex-shrink-0" />
-              )}
-            </React.Fragment>
-          ))}
-        </div>
+            </li>
+          );
+        })}
+      </ol>
 
-        <div className=" rounded-3xl  max-w-6xl mx-auto min-h-[600px] flex flex-col justify-between">
-          <div className="flex-grow">{renderCurrentForm()}</div>
-        </div>
-      </div>
-      <div className="flex justify-center md:justify-end items-center gap-4 mt-12">
-        <button
-          onClick={() => navigate(-1)}
-          className="px-10 py-3 rounded-xl font-semibold text-gray-700 bg-[#F1F5F9] hover:bg-gray-200 transition-colors"
-        >
+      <div className="card min-h-[500px] p-4 sm:p-6">{renderCurrentForm()}</div>
+
+      <div className="sticky bottom-0 z-30 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t border-white/70 bg-white/70 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6">
+        <Button variant="secondary" onClick={() => navigate(-1)}>
           Cancel
-        </button>
+        </Button>
 
-        <button
-          disabled={activeTab === "Basic Info"}
-          className={`px-10 py-3 rounded-xl font-semibold border border-gray-100 transition-colors ${activeTab === "Basic Info"
-            ? "text-gray-200 bg-gray-50 cursor-not-allowed"
-            : "text-gray-400 bg-white hover:bg-gray-50"
-            }`}
-          onClick={handlePrevious}
-        >
+        <Button variant="secondary" disabled={activeTab === "Basic Info"} onClick={handlePrevious}>
           Previous
-        </button>
+        </Button>
 
-        <button
-          disabled={loading}
-          type="submit"
-          className="px-14 py-3 rounded-xl font-semibold text-white bg-[#2D2D2D] hover:bg-black transition-colors"
-          onClick={submitCurrentForm}
-        >
+        {mode === "edit" && activeTab !== "Overview" && (
+          <Button variant="primary" disabled={loading} loading={loading} onClick={handleSaveNow}>
+            <Save className="h-4 w-4" />
+            Save changes
+          </Button>
+        )}
+
+        <Button variant="dark" disabled={loading} loading={loading} type="submit" onClick={submitCurrentForm}>
           {loading
             ? mode === "edit"
               ? "Updating..."
               : "Creating..."
             : activeTab === "Overview"
               ? mode === "edit"
-                ? "Update Athlete"
-                : "Create Athlete"
+                ? "Update athlete"
+                : "Create athlete"
               : "Next"}
-        </button>
+        </Button>
       </div>
+
       {athleteCreated && (
         <SuccessModal
           onClick={() => {
@@ -295,8 +320,8 @@ export default function AthleteFormManager() {
             queryClient.invalidateQueries({ queryKey: ["atheleteid"] });
             navigate("/app/athletes");
           }}
-          message={`Athlete ${successType}`}
-          title={`Athlete profile has been ${successType}.`}
+          title={`Athlete ${successType}`}
+          message={`Athlete profile has been ${successType}.`}
         />
       )}
     </div>

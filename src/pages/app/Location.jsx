@@ -1,14 +1,16 @@
-import { FaFootballBall } from "react-icons/fa";
-import { LuRefreshCcw } from "react-icons/lu";
+import { RefreshCw, Search, MapPin } from "lucide-react";
+import Section, { PageHeader } from "../../ui/Section";
+import Avatar from "../../ui/Avatar";
+import Button from "../../ui/Button";
+import EmptyState from "../../ui/EmptyState";
+import { TABLE, THEAD, TH, TR, TD } from "../../ui/table";
 import { getLoggedUser, getTopLocation } from "../../lib/query/queryFn";
 import { useQuery } from "@tanstack/react-query";
 import StatsSkeleton from "../../components/global/StatsSkeleton";
 import TableSkeleton from "../../components/global/TableSkeleton";
 import { useState } from "react";
 import Pagination from "../../components/global/Pagination";
-import { FiSearch } from "react-icons/fi";
 import useDebounce from "../../lib/store/hook";
-import { IpLocation } from "../../assets/export";
 
 export default function Location() {
   const [page, setPage] = useState(1)
@@ -42,151 +44,123 @@ export default function Location() {
 
 
   return (
-    <div className="w-full space-y-6">
-      {/* Header */}
-      <div className="  px-4 py-4 ">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          {/* Left Side */}
-          <div>
-            <div className="flex items-center gap-2 text-sm text-gray-400">
-              <img src={IpLocation} alt="" />
-              <span className="text-xl font-semibold text-gray-900 mt-1">
-                IP Location Tracking
-              </span>
-            </div>
+    <div className="w-full space-y-5">
+      <PageHeader
+        title="IP location tracking"
+        description="Monitor user login locations and activity."
+        actions={
+          <Button variant="secondary" onClick={handleRefresh} disabled={isRefreshing}>
+            <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
+            {isRefreshing ? "Refreshing..." : "Refresh"}
+          </Button>
+        }
+      />
 
-            {/* <h1 className="text-xl font-semibold text-gray-900 mt-1">
-            Athlete Management
-          </h1> */}
-
-            <p className="text-sm px-9 text-gray-500">
-              Monitor user login locations and activity in real-time
-            </p>
-          </div>
-
-          {/* Right Side */}
-          <div className="flex items-center gap-3 font-bold">
-            <button
-              onClick={handleRefresh}
-              disabled={isRefreshing}
-              className="flex items-center gap-2 px-4 py-2 text-sm rounded-md text-[#0085CA] border border-[#E3E3E3] disabled:opacity-50"
-            >
-              <LuRefreshCcw className={`${isRefreshing ? "animate-spin" : ""}`} />
-              <span>{isRefreshing ? "Refreshing..." : "Refresh"}</span>
-            </button>
-
-            {/* Profile */}
-          </div>
+      <Section title="Top locations">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {isLoading ? (
+            <StatsSkeleton count={4} />
+          ) : !data?.data?.length ? (
+            <p className="col-span-full py-4 text-center text-sm text-ink-500">No location data yet.</p>
+          ) : (
+            data?.data?.map((item, i) => (
+              <div key={i} className="rounded-xl border border-ink-900/[0.12] bg-white/50 p-4">
+                <p className="truncate text-[13px] text-ink-500">{item?.state ? item?.state : "N/A"}</p>
+                <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">{item?.count}</p>
+              </div>
+            ))
+          )}
         </div>
-      </div>
-      <div className=" border border-white rounded-2xl p-6 bg-[rgba(255,255,255,0.3)]">
-        {/* Stats */}
+      </Section>
 
-        <div className="border-2 border-white p-4 rounded-xl bg-white bg-opacity-30">
-          <h1 className="p-2 pb-4 pt-0 font-bold text-[#302C2C]">
-            Top Locations
-          </h1>
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-6 ">
-            {isLoading ? <StatsSkeleton /> : !data?.data?.length ?
-              <div>No Data Found</div> : data?.data?.map((item, i) => (
-                <div
-                  key={i}
-                  className="border border-white pt-2 rounded-xl shadow-sm  text-center bg-gray-100 bg-opacity-30"
-                >
-                  <div className="flex flex-col gap-4">
-                    <p className="text-sm  text-[#302C2C] ">{item?.state ? item?.state : "N/A"}</p>
-                    <h2 className="text-[24px] font-bold text-gray-900">
-                      {item?.count}
-                    </h2>
-                  </div>
-                </div>
-              ))}
-          </div>
-        </div>
-
-        {/* Quick Actions */}
-        <div className="flex justify-end p-2 my-1">
+      <Section
+        title="Recent logins"
+        flush
+        actions={
           <div className="relative">
-            <FiSearch className="absolute left-3 top-2.5 text-gray-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
             <input
-              type="text"
-              placeholder="Search"
+              type="search"
+              placeholder="Search logins"
+              aria-label="Search logins"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 pr-3 py-2 border rounded-md text-sm focus:outline-none"
+              className="h-8 w-56 rounded-lg border border-ink-900/[0.12] bg-white/70 pl-9 pr-3 text-[13px] text-ink shadow-card placeholder:text-ink-400 focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20"
             />
           </div>
+        }
+      >
+        <div className="overflow-x-auto">
+          <table className={TABLE}>
+            <thead className={THEAD}>
+              <tr>
+                <th className={TH}>User</th>
+                <th className={TH}>IP address</th>
+                <th className={TH}>Location</th>
+                <th className={TH}>Device</th>
+                <th className={TH}>Login time</th>
+              </tr>
+            </thead>
+            <tbody>
+              {LoggedUserLoading ? (
+                <TableSkeleton rows={6} columns={5} />
+              ) : !LoggedUser?.data?.length ? (
+                <tr>
+                  <td colSpan="5">
+                    <EmptyState icon={MapPin} title="No logins found">
+                      {search ? "Try a different name or email." : "User logins will appear here."}
+                    </EmptyState>
+                  </td>
+                </tr>
+              ) : (
+                LoggedUser?.data?.map((item, idx) => (
+                  <tr key={item?._id || idx} className={TR}>
+                    <td className={TD}>
+                      <div className="flex items-center gap-3">
+                        <Avatar name={item?.user?.name || "U"} size="sm" />
+                        <div className="min-w-0">
+                          <p title={item?.user?.name || "N/A"} className="max-w-[200px] truncate font-medium text-ink">
+                            {item?.user?.name || "N/A"}
+                          </p>
+                          <p className="max-w-[200px] truncate text-[13px] text-ink-500">{item?.user?.email || "N/A"}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className={TD}>
+                      <span className="rounded-md bg-ink-100 px-2 py-1 font-mono text-xs text-ink-700">
+                        {item?.ipAddress || "N/A"}
+                      </span>
+                    </td>
+                    <td className={TD}>
+                      <p className="font-medium text-ink">{item?.city || "N/A"}</p>
+                      <p className="text-[13px] text-ink-500">{item?.state || "N/A"}</p>
+                    </td>
+                    <td className={TD}>{item?.deviceType?.toUpperCase() || "N/A"}</td>
+                    <td className={`${TD} whitespace-nowrap`}>
+                      {new Date(item?.createdAt).toLocaleString("en-US", {
+                        month: "short",
+                        day: "2-digit",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hour12: true,
+                      })}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
-
-        {/* Athlete Table */}
-        <div className="overflow-x-auto border border-gray-200 rounded-xl">
-          <div className="grid grid-cols-5 gap-4 px-6 py-4 bg-white bg-opacity-30 border-b border-gray-200">
-            <div className="font-semibold text-sm">User</div>
-            <div className="font-semibold text-sm">Ip Address</div>
-            <div className="font-semibold text-sm ">Location</div>
-            <div className="font-semibold text-sm ">Device</div>
-            <div className="font-semibold text-sm ">Login Time</div>
-          </div>
-
-          <div className="space-y-4">
-            {LoggedUserLoading ? <TableSkeleton /> : !LoggedUser?.data?.length ? <div className=" py-4 text-center text-gray-500">No Data Found</div> : LoggedUser?.data?.map((item) => (
-              <div
-                // key={item.id}
-                className="grid grid-cols-5 gap-4 px-6 pt-2 hover:bg-blue-50/30 transition-colors border-t border-[#E3E3E3] group"
-              >
-                <div className="font-medium text-[#2D3748] text-sm flex items-center gap-2">
-
-                  {/* Avatar */}
-                  <div className="w-8 h-8 min-w-[32px] rounded-full bg-gradient-to-br from-gray-600 to-gray-800 flex items-center justify-center text-white font-semibold">
-                    {(item?.user?.name?.trim()?.charAt(0) || "U").toUpperCase()}
-                  </div>
-
-                  {/* Text */}
-                  <div className="flex flex-col overflow-hidden">
-                    <h2 title={item?.user?.name || "N/A"} className="text-gray-900 font-semibold truncate">
-                      {item?.user?.name || "N/A"}
-                    </h2>
-                    <p className="text-[#302C2C] text-[14px] truncate">
-                      {item?.user?.email || "N/A"}
-                    </p>
-                  </div>
-
-                </div>
-                <div className=" mt-4">
-                  <button className="bg-[#EAEEF8] border border-gray-100 px-3 py-2 rounded-xl text-sm text-[#2D3748]  hover:shadow-md transition-shadow inline-flex items-center gap-2">
-                    <p className="text-[#302C2C] text-[14px]">{item?.ipAddress || "N/A"}</p>
-                  </button>
-                </div>
-
-                <div className=" text-[#302C2C] text-sm py-2 mt-4">
-                  <h2 className="font-semibold">{item?.city || "N/A"}</h2>
-                  <p>{item?.state || "N/A"}</p>
-                </div>
-                <div className=" text-[#302C2C] text-sm py-2 mt-4">
-                  {item?.deviceType.toUpperCase() || "N/A"}
-                </div>
-                <div className=" text-[#302C2C] text-sm py-2 mt-4">
-                  {new Date(item?.createdAt).toLocaleString("en-US", {
-                    month: "short",
-                    day: "2-digit",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                    hour12: true,
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-
+        <div className="border-t border-ink-900/10 px-4 pb-3">
+          <Pagination
+            pagination={{
+              currentPage: page,
+              totalPages: LoggedUser?.pagination?.totalPages || 1,
+            }}
+            onPageChange={handlePageChange}
+          />
         </div>
-        <Pagination
-          pagination={{
-            currentPage: page,
-            totalPages: LoggedUser?.pagination?.totalPages || 1,
-          }}
-          onPageChange={handlePageChange}
-        />
-      </div>
+      </Section>
     </div>
   );
 }

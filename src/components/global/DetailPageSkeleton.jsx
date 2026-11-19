@@ -1,43 +1,29 @@
-import React from 'react'
-
 const DetailPageSkeleton = () => {
-    return (
-        <div>  <div className="w-full min-h-screen p-6 space-y-6 animate-pulse">
+  return (
+    <div className="animate-pulse space-y-5" role="status" aria-label="Loading athlete">
+      <div className="h-4 w-16 rounded bg-ink-100" />
 
-            {/* Header */}
-            <div className="flex items-center gap-4">
-                <div className="w-16 h-16 bg-gray-300 rounded-full"></div>
-                <div className="space-y-2">
-                    <div className="w-40 h-4 bg-gray-300 rounded"></div>
-                    <div className="w-24 h-3 bg-gray-200 rounded"></div>
-                </div>
-            </div>
+      <div className="flex items-center gap-4">
+        <div className="h-[72px] w-[72px] rounded-full bg-ink-100" />
+        <div className="space-y-2">
+          <div className="h-5 w-48 rounded bg-ink-100" />
+          <div className="h-3 w-24 rounded bg-ink-100" />
+        </div>
+      </div>
 
-            {/* Cards */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {[...Array(4)].map((_, i) => (
-                    <div key={i} className="h-24 bg-gray-200 rounded-xl"></div>
-                ))}
-            </div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {[...Array(4)].map((_, i) => (
+          <div key={i} className="card h-[86px]" />
+        ))}
+      </div>
 
-            {/* Info Section */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                {[...Array(4)].map((_, i) => (
-                    <div key={i} className="h-20 bg-gray-200 rounded-xl"></div>
-                ))}
-            </div>
+      <div className="card h-28" />
 
-            {/* Tabs */}
-            <div className="flex gap-4">
-                {[...Array(5)].map((_, i) => (
-                    <div key={i} className="w-24 h-8 bg-gray-300 rounded"></div>
-                ))}
-            </div>
+      <div className="h-9 w-64 rounded-lg bg-ink-100" />
 
-            {/* Content */}
-            <div className="h-40 bg-gray-200 rounded-xl"></div>
-        </div></div>
-    )
-}
+      <div className="card h-56" />
+    </div>
+  );
+};
 
-export default DetailPageSkeleton
+export default DetailPageSkeleton;

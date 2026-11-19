@@ -1,7 +1,9 @@
 /* eslint-disable react/prop-types */
-import { Upload, Trash2 } from "lucide-react"; // Added Trash2
+import { Upload, Trash2, Sparkles } from "lucide-react";
 import { useState } from "react";
-import { BsStars } from "react-icons/bs";
+import Dialog from "../../../ui/Dialog";
+import Button from "../../../ui/Button";
+import { TextField } from "../../../ui/Field";
 import AiLogoModal from "./AiLogoModal";
 import axios from "axios";
 import { ErrorToast, SuccessToast } from "../../global/Toaster";
@@ -155,135 +157,91 @@ const CreateSchoolModal = ({
 
   return (
     <>
-      <div className="fixed -inset-6 bg-[#0A150F80] bg-opacity-50 z-50 flex items-center justify-center">
-        <div className="bg-white rounded-[32px] shadow-md p-8 w-[515px]">
-          <div className="flex justify-between items-center mb-4">
-            <div className="w-10"></div> {/* Spacer */}
-            <p className="text-[#302C2C] text-[20px] font-bold">Add School</p>
-            <button
-              className="p-2 hover:bg-gray-100 rounded-full border border-gray-200"
-              onClick={onClick}
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5 text-gray-400"
-                viewBox="0 0 20 20"
-                fill="currentColor"
+      <Dialog
+        open
+        onClose={onClick}
+        dismissible={!isAiModalOpen}
+        title={editMode?._id ? "Edit school" : "Add school"}
+        footer={
+          <>
+            <Button variant="secondary" onClick={onClick} disabled={loading}>
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={handleAddOrEditSchool} loading={loading}>
+              {loading
+                ? editMode?._id
+                  ? "Updating"
+                  : "Adding"
+                : editMode?._id
+                  ? "Update school"
+                  : "Add school"}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <TextField
+            label="School name"
+            type="text"
+            value={subject}
+            maxLength={40}
+            placeholder="Enter name"
+            data-autofocus
+            onChange={(e) => {
+              setSubject(e.target.value);
+              setError("");
+            }}
+            error={error}
+          />
+
+          {!logo ? (
+            <>
+              <Button type="button" variant="secondary" className="w-full" onClick={handleGenerate}>
+                <Sparkles className="h-4 w-4 text-signal" />
+                Generate logo with AI
+              </Button>
+
+              <label
+                htmlFor="manualLogoUpload"
+                className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-ink-200 bg-white/40 px-6 py-10 text-center transition-colors hover:border-signal/50 hover:bg-signal-50/40"
               >
-                <path
-                  fillRule="evenodd"
-                  d="M10 8.586l4.95-4.95a1 1 0 111.414 1.414L11.414 10l4.95 4.95a1 1 0 01-1.414 1.414L10 11.414l-4.95 4.95a1 1 0 01-1.414-1.414L8.586 10 3.636 5.05A1 1 0 015.05 3.636L10 8.586z"
-                  clipRule="evenodd"
+                <Upload className="mb-3 h-8 w-8 text-ink-400" />
+                <span className="text-sm font-semibold text-ink">Upload school logo</span>
+                <span className="mt-1 text-xs text-ink-500">Click to browse files · Max 50MB per file</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  id="manualLogoUpload"
+                  className="sr-only"
+                  onChange={handleFileUpload}
                 />
-              </svg>
-            </button>
-          </div>
-
-          <div className="flex flex-col border-[1px] border-[#E3E3E3] rounded-3xl p-4">
-            <div className="bg-[#FAF8F2] p-4 rounded-2xl w-full">
-              <p className="text-xs text-gray-400 font-light">School Name</p>
-              <input
-                type="text"
-                value={subject}
-                maxLength={40}
-                placeholder="Enter name"
-                onChange={(e) => {
-                  const value = e.target.value;
-                  // const filtered = value.replace(/[^A-Za-z0-9 ]/g, "");
-                  setSubject(value);
-                  setError("");
-                }}
-                className="w-full mt-1 text-sm text-[#302C2C] font-medium focus:outline-none bg-transparent"
-              />
-            </div>
-            {error && (
-              <span className="text-red-500 text-xs mt-2">{error}</span>
-            )}
-
-            {!logo ? (
-              <>
-                <button
-                  type="button"
-                  onClick={handleGenerate}
-                  className="w-full py-3 border mt-4 border-gray-200 rounded-xl flex items-center justify-center gap-2 font-bold hover:bg-gray-50 transition-all text-[#302C2C]"
-                >
-                  <BsStars className="text-[#5D5FEF] text-2xl" />
-                  Generate logo with AI
-                </button>
-
-                <div className="border-2 border-gray-200 border-dashed rounded-2xl mt-4 bg-[#EAEEF8] overflow-hidden">
-                  <div className="p-12 flex flex-col items-center justify-center bg-white/30">
-                    <Upload size={48} className="text-[#0D0C0C99] mb-4" />
-                    <h4 className="font-bold text-[#302C2C] mb-1">
-                      Upload School Logo
-                    </h4>
-                    <p className="text-[14px] text-[#0D0C0C99] mb-6 text-center">
-                      Or click to browse files · Max 50MB per file
-                    </p>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      id="manualLogoUpload"
-                      className="hidden"
-                      onChange={handleFileUpload}
-                    />
-                    <button
-                      onClick={() =>
-                        document.getElementById("manualLogoUpload").click()
-                      }
-                      className="flex items-center gap-2 px-6 py-2 rounded-md bg-white shadow-sm text-[#0085CA] font-bold hover:bg-blue-50 transition-colors"
-                    >
-                      <Upload size={18} />
-                      Choose Files
-                    </button>
-                  </div>
+              </label>
+            </>
+          ) : (
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-ink-900/[0.12] bg-white/60 p-3 shadow-card">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-ink-900/10 bg-white">
+                  <img src={logo?.src} alt="" className="h-full w-full object-contain" />
                 </div>
-              </>
-            ) : (
-              <div className="mt-4 bg-[#FAF8F2] p-4 rounded-2xl flex items-center justify-between border border-gray-100">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-white rounded-lg border border-gray-100 flex items-center justify-center">
-                    <img src={logo?.src} alt="" className="px-0.5 rounded " />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-[#302C2C]">
-                      this is {logo.name}
-                    </p>
-                    <p className="text-xs text-gray-400">{logo.size}</p>
-                  </div>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-ink">{logo.name}</p>
+                  <p className="text-xs text-ink-500">{logo.size}</p>
                 </div>
-                <button
-                  onClick={handleRemoveLogo}
-                  className="p-2 text-gray-500 hover:text-red-500 transition-colors"
-                >
-                  <Trash2 size={20} />
-                </button>
               </div>
-            )}
-
-            <div className="flex justify-between items-center w-full mt-6 gap-3">
-              <button
-                onClick={handleAddOrEditSchool}
-                className="w-full py-3 bg-[#0085CA] text-white rounded-xl font-bold hover:bg-[#0074b3] transition-colors"
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={handleRemoveLogo}
+                aria-label="Remove logo"
+                title="Remove logo"
+                className="hover:!bg-red-50 hover:!text-red-600"
               >
-                {loading
-                  ? editMode?._id
-                    ? "Updating..."
-                    : "Adding..."
-                  : editMode?._id
-                    ? "Update School"
-                    : "Add School"}
-              </button>
-              <button
-                onClick={onClick}
-                className="w-full py-3 rounded-xl text-[#302C2C] font-bold border border-[#E3E3E3] hover:bg-gray-50 transition-colors"
-              >
-                Cancel
-              </button>
+                <Trash2 className="h-4 w-4" />
+              </Button>
             </div>
-          </div>
+          )}
         </div>
-      </div>
+      </Dialog>
 
       <AiLogoModal
         isOpen={isAiModalOpen}

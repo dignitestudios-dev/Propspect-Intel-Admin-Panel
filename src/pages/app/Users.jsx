@@ -1,16 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { MdMonitor } from "react-icons/md";
-
-import {
-  FiSearch,
-  FiEye,
-  FiTrash2,
-  FiPlus,
-  FiX,
-  FiEdit2,
-} from "react-icons/fi";
-import { HiUsers } from "react-icons/hi";
+import { Monitor, Pencil, Trash2, Plus, Search, Users as UsersIcon } from "lucide-react";
 import AddUserModal from "../../components/app/User/AddUserModal";
 import DeleteModal from "../../components/global/DeleteModal";
 import SuccessModal from "../../components/global/SuccessModal";
@@ -27,6 +17,63 @@ import Pagination from "../../components/global/Pagination";
 import useDebounce from "../../lib/store/hook";
 import StatsSkeleton from "../../components/global/StatsSkeleton";
 import { Logo, prospectLogo } from "../../assets/export";
+import Section, { PageHeader } from "../../ui/Section";
+import Badge from "../../ui/Badge";
+import Avatar from "../../ui/Avatar";
+import Button from "../../ui/Button";
+import Dialog from "../../ui/Dialog";
+import EmptyState from "../../ui/EmptyState";
+import { TABLE, THEAD, TH, TR, TD } from "../../ui/table";
+
+/** One timeline entry. Its rail segment draws down to the next entry the first time it scrolls into view. */
+function TimelineRow({ isLast, children }) {
+  const ref = useRef(null);
+  const [seen, setSeen] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || seen) return undefined;
+    if (typeof IntersectionObserver === "undefined") {
+      setSeen(true);
+      return undefined;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setSeen(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [seen]);
+
+  return (
+    <div ref={ref} className="relative pb-5 pl-8">
+      {!isLast && (
+        <>
+          <span aria-hidden="true" className="absolute bottom-0 left-[11px] top-5 w-px bg-ink-200" />
+          <span
+            aria-hidden="true"
+            className={`absolute bottom-0 left-[11px] top-5 w-px origin-top bg-signal transition-transform duration-700 ease-out motion-reduce:transition-none ${
+              seen ? "scale-y-100" : "scale-y-0"
+            }`}
+          />
+        </>
+      )}
+      <span
+        className={`absolute left-0 top-0 flex h-6 w-6 items-center justify-center rounded-full border bg-white shadow-card transition-colors duration-500 ${
+          seen ? "border-signal" : "border-ink-200"
+        }`}
+      >
+        <img src={prospectLogo} alt="" className="h-3.5 w-3.5 object-contain" />
+      </span>
+      <div className="min-w-0 pt-0.5">{children}</div>
+    </div>
+  );
+}
 
 export default function Users() {
   const containerRef = useRef(null);
@@ -162,85 +209,66 @@ export default function Users() {
   };
 
   return (
-    <div className="w-full space-y-6">
-      <div className="  px-4 pt-4 ">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 text-sm text-gray-400">
-              <HiUsers className="text-2xl text-black" />
-              <span className="text-xl font-semibold text-gray-900 mt-1">
-                User Management
-              </span>
-            </div>
+    <div className="w-full space-y-5">
+      <PageHeader
+        title="User management"
+        description="Manage your application users."
+        actions={
+          <Button variant="primary" onClick={() => { setEditUser(null); setIsAddUserModalOpen(true); }}>
+            <Plus className="h-4 w-4" />
+            Add user
+          </Button>
+        }
+      />
 
-            <p className="text-sm px-9 text-gray-500">
-              Manage your application users
-            </p>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {userLoading ? (
+          <StatsSkeleton count={3} />
+        ) : isErrorState ? (
+          <div className="card col-span-3 p-4 text-center text-sm text-red-600">
+            Couldn&apos;t load user statistics. Refresh the page to try again.
           </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setIsAddUserModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 text-sm rounded-md bg-[#0085CA] text-white hover:bg-blue-700"
-            >
-              <FiPlus />
-              <span className="text-white"> Add Users</span>
-            </button>
-          </div>
-        </div>
-      </div>
-      <div className="border-2 border-white p-4 rounded-xl bg-white bg-opacity-30">
-        <h1 className="p-2 pb-4 pt-0 font-bold">Overview</h1>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          {userLoading ? (
-            <StatsSkeleton count={3} />
-          ) : isErrorState ? (
-            <div className="col-span-3 text-center text-red-500">
-              Error loading user statistics
+        ) : (
+          [
+            { label: "Total users", value: userState?.totalUsers },
+            { label: "New this month", value: userState?.newthisMonthUsers },
+            { label: "Active users", value: userState?.activeUsers },
+          ].map((item, i) => (
+            <div key={i} className="card p-4">
+              <p className="text-[13px] text-ink-500">{item.label}</p>
+              <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">{item.value ?? 0}</p>
             </div>
-          ) : (
-            [
-              { label: "Total Users", value: userState?.totalUsers },
-              { label: "New This Month", value: userState?.newthisMonthUsers },
-              { label: "Active Users", value: userState?.activeUsers },
-            ].map((item, i) => (
-              <div
-                key={i}
-                className="border border-white p-4 rounded-xl shadow-sm text-center bg-gray-100 bg-opacity-30"
-              >
-                <h2 className="text-[24px] font-bold text-gray-900">
-                  {item.value ?? 0}
-                </h2>
-                <p className="text-sm mt-4 text-gray-500">{item.label}</p>
-              </div>
-            ))
-          )}
-        </div>
+          ))
+        )}
       </div>
-      <div className="border-2 border-white p-4 rounded-xl bg-white bg-opacity-30  shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4 p-2">
-          <h1 className="font-bold">All Users</h1>
+
+      <Section
+        title="All users"
+        flush
+        actions={
           <div className="relative">
-            <FiSearch className="absolute left-3 top-2.5 text-gray-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
             <input
-              type="text"
-              placeholder="Search"
+              type="search"
+              placeholder="Search users"
+              aria-label="Search users"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 pr-3 py-2 border rounded-md text-sm focus:outline-none"
+              className="h-9 w-56 rounded-lg border border-ink-900/[0.12] bg-white/70 pl-9 pr-3 text-[13px] text-ink shadow-card placeholder:text-ink-400 focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20"
             />
           </div>
-        </div>
-        <div className="overflow-x-auto border rounded-xl mt-4">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-black border-b">
-                <th className="px-5 py-3">User</th>
-                <th className="px-5 py-3">Email</th>
-                <th className="px-5 py-3">Password</th>
-                <th className="px-5 py-3">Subscription</th>
-                <th className="px-5 py-3">Status</th>
-                <th className="px-5 py-3">Action</th>
+        }
+      >
+        <div className="overflow-x-auto">
+          <table className={TABLE}>
+            <thead className={THEAD}>
+              <tr>
+                <th className={TH}>User</th>
+                <th className={TH}>Email</th>
+                <th className={TH}>Password</th>
+                <th className={TH}>Subscription</th>
+                <th className={TH}>Status</th>
+                <th className={`${TH} text-right`}>Actions</th>
               </tr>
             </thead>
 
@@ -249,78 +277,76 @@ export default function Users() {
                 <TableSkeleton rows={5} />
               ) : isError ? (
                 <tr>
-                  <td colSpan="6" className="text-center py-4 text-red-500">
-                    Error loading user data
+                  <td colSpan="6">
+                    <EmptyState title="Couldn't load users">Check your connection and refresh the page.</EmptyState>
                   </td>
                 </tr>
               ) : data?.data?.length === 0 ? (
                 <tr>
-                  <td colSpan="6" className=" py-4 text-center text-gray-500">
-                    No users found
+                  <td colSpan="6">
+                    <EmptyState icon={UsersIcon} title="No users found">
+                      {search ? "Try a different name or email." : "Added users will appear here."}
+                    </EmptyState>
                   </td>
                 </tr>
               ) : (
                 data?.data?.map((user, index) => (
-                  <tr key={index} className="border-b last:border-none">
-                    <td className="px-5 py-4 flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full overflow-hidden">
-                        <img
-                          src={
-                            user?.profilePicture ||
-                            "https://placehold.co/600x400"
-                          }
-                          alt="user_profile"
-                          className="w-9 h-9 rounded-full object-cover"
-                        />
-                      </div>
-                      <span className="font-medium text-gray-800 max-w-[140px] truncate block">
-                        {user?.name}
-                      </span>{" "}
-                    </td>
-
-                    <td>{user?.email}</td>
-
-                    <td>
-                      <div className="flex items-center gap-2">
-                        <span className="text-gray-800">{"********"}</span>
+                  <tr key={index} className={TR}>
+                    <td className={TD}>
+                      <div className="flex items-center gap-3">
+                        <Avatar src={user?.profilePicture} name={user?.name} size="sm" />
+                        <span className="block max-w-[160px] truncate font-medium text-ink">{user?.name}</span>
                       </div>
                     </td>
 
-                    <td className="px-6">{user?.subscriptionPlan || "N/A"}</td>
+                    <td className={TD}>{user?.email}</td>
 
-                    <td>
-                      <span
-                        className={`px-3 py-1 text-xs rounded-md font-medium ${
-                          user.isActive
-                            ? "bg-white text-green-600"
-                            : "bg-white text-orange-600"
-                        }`}
-                      >
-                        ● {user.isActive ? "Active" : "Inactive"}
-                      </span>
+                    <td className={TD}>
+                      <span className="tracking-widest text-ink-400">{"********"}</span>
                     </td>
 
-                    <td>
-                      <div className="flex gap-6 text-lg text-black">
-                        <MdMonitor
-                          className="cursor-pointer hover:text-blue-600"
+                    <td className={TD}>{user?.subscriptionPlan || "N/A"}</td>
+
+                    <td className={TD}>
+                      <Badge tone={user.isActive ? "success" : "warn"}>{user.isActive ? "Active" : "Inactive"}</Badge>
+                    </td>
+
+                    <td className={TD}>
+                      <div className="flex items-center justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
                           onClick={() => openActivityModal(user)}
-                          title="View Activity"
-                        />
-                        <FiEdit2
+                          aria-label={`View activity for ${user?.name}`}
+                          title="View activity"
+                        >
+                          <Monitor className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
                           onClick={() => {
                             setEditUser(user);
                             setIsAddUserModalOpen(true);
                           }}
-                          className="cursor-pointer hover:text-gray-700"
-                        />
-                        <FiTrash2
+                          aria-label={`Edit ${user?.name}`}
+                          title="Edit"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
                           onClick={() => {
                             setDeleteId(user?._id);
                             setIsDelete(true);
                           }}
-                          className="cursor-pointer hover:text-red-500"
-                        />
+                          aria-label={`Delete ${user?.name}`}
+                          title="Delete"
+                          className="hover:!bg-red-50 hover:!text-red-600"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                       </div>
                     </td>
                   </tr>
@@ -329,173 +355,133 @@ export default function Users() {
             </tbody>
           </table>
         </div>
-        <Pagination
-          pagination={data?.pagination || { currentPage: 1, totalPages: 1 }}
-          onPageChange={handlePageChange}
+        <div className="border-t border-ink-900/10 px-4 pb-3">
+          <Pagination
+            pagination={data?.pagination || { currentPage: 1, totalPages: 1 }}
+            onPageChange={handlePageChange}
+          />
+        </div>
+      </Section>
+
+      {isAddUserModalOpen && (
+        <AddUserModal
+          setIsAddUserModalOpen={setIsAddUserModalOpen}
+          userStatus={userStatus}
+          setUserStatus={setUserStatus}
+          editUser={editUser}
+          setEditUser={setEditUser}
+          refetch={refetch}
+          setIsSuccess={setIsSuccess}
+          successType={successType}
+          setSuccessType={setSuccessType}
         />
+      )}
 
-        {isAddUserModalOpen && (
-          <AddUserModal
-            setIsAddUserModalOpen={setIsAddUserModalOpen}
-            userStatus={userStatus}
-            setUserStatus={setUserStatus}
-            editUser={editUser}
-            setEditUser={setEditUser}
-            refetch={refetch}
-            setIsSuccess={setIsSuccess}
-            successType={successType}
-            setSuccessType={setSuccessType}
-          />
-        )}
-
-        {isModalOpen && (
-          <div className="fixed inset-0  z-50  flex items-center justify-end bg-black bg-opacity-40 backdrop-blur-sm">
-            <div className="bg-white rounded-2xl h-full shadow-xl w-full max-w-md mx overflow-hidden">
-              <div className="flex items-center justify-between px-6 py-4 border-b">
-                <h2 className="text-lg font-bold text-gray-800">
-                  Monitor User Activity
-                </h2>
-                <button
-                  onClick={() => setIsModalOpen(false)}
-                  className=" border hover:bg-gray-100 rounded-md p-2 transition-colors"
-                >
-                  <FiX size={20} className="text-gray-500" />
-                </button>
-              </div>
-
-              <div
-                className="p-6 max-h-[90vh] overflow-y-auto "
-                ref={containerRef}
-                onScroll={handleScroll}
-              >
-                {userActivityLoading ? (
-                  <StatsSkeleton count={5} />
-                ) : activityList?.length > 0 ? (
-                  activityList?.map((event, index, arr) => {
-                    const date = new Date(event.createdAt).toLocaleDateString(
-                      "en-US",
-                      {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                      },
-                    );
-
-                    const time = new Date(event.createdAt).toLocaleTimeString(
-                      "en-US",
-                      {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                        hour12: true,
-                      },
-                    );
-
-                    const type = event.metaData?.type;
-                    const prevDate =
-                      index > 0
-                        ? new Date(arr[index - 1].createdAt).toLocaleDateString(
-                            "en-US",
-                            {
-                              day: "2-digit",
-                              month: "short",
-                              year: "numeric",
-                            },
-                          )
-                        : null;
-
-                    const showDate = date !== prevDate;
-                    return (
-                      <div key={index} className="mb-6">
-                        {showDate && (
-                          <h3 className="text-center text-sm font-bold text-gray-800 mb-4">
-                            {date}
-                          </h3>
-                        )}
-
-                        <div className="relative pl-8">
-                          <div className="absolute -left-[17px] top-1 w-8 h-8 rounded-full border bg-white flex items-center justify-center shadow-sm">
-                            <div className="bg p-1 rounded-sm">
-                              <span className="text-[8px] text-white font-bold">
-                                <img src={prospectLogo} alt="" />
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="flex flex-col">
-                            <span className="text-xs text-gray-400">
-                              {time}
-                            </span>
-
-                            <span className="text-sm font-bold text-gray-800">
-                              {event.title}
-                            </span>
-
-                            {type === "ProfileView" && (
-                              <div className="flex items-center gap-2 mt-2">
-                                <img
-                                  src={event.metaData?.athleteImg}
-                                  className="w-6 h-6 rounded-full object-cover"
-                                />
-                                <span className="text-xs text-gray-600">
-                                  {event.metaData?.athleteName}
-                                </span>
-                              </div>
-                            )}
-
-                            {type === "Filters" && (
-                              <div className="text-xs text-gray-500 mt-1">
-                                {Object.entries(
-                                  event.metaData?.filter || {},
-                                ).map(([key, val]) => (
-                                  <div key={key}>
-                                    {key}: {val}
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-
-                            {type !== "ProfileView" && type !== "Filters" && (
-                              <span className="text-xs text-gray-500 mt-1">
-                                {event.description}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })
-                ) : (
-                  <p className="text-center text-gray-500 mt-4">
-                    No activity found
-                  </p>
-                )}
-                {loadingMore && (
-                  <p className="text-center py-2">Loading more...</p>
-                )}
-              </div>
+      <Dialog
+        open={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        variant="drawer"
+        title="User activity"
+        description={selectedUser?.name ? `Recent activity for ${selectedUser.name}` : undefined}
+      >
+        <div
+          className="-mx-5 -my-5 max-h-[calc(100dvh-5.5rem)] overflow-y-auto px-5 py-5"
+          ref={containerRef}
+          onScroll={handleScroll}
+        >
+          {userActivityLoading ? (
+            <div className="space-y-3">
+              <StatsSkeleton count={5} />
             </div>
-          </div>
-        )}
-        {isDelete && (
-          <DeleteModal
-            isOpen={isDelete}
-            onClick={() => setIsDelete(false)}
-            onNext={handleDelete}
-            message={"User will be deleted"}
-            title={"Delete User"}
-            loading={deleteLoading}
-          />
-        )}
-        {isSuccess && (
-          <SuccessModal
-            onClick={() => {
-              setIsSuccess(false);
-            }}
-            title={`User ${successType}`}
-            message={`User has been ${successType} successfully.`}
-          />
-        )}
-      </div>
+          ) : activityList?.length > 0 ? (
+            activityList?.map((event, index, arr) => {
+              const date = new Date(event.createdAt).toLocaleDateString("en-US", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              });
+
+              const time = new Date(event.createdAt).toLocaleTimeString("en-US", {
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: true,
+              });
+
+              const type = event.metaData?.type;
+              const prevDate =
+                index > 0
+                  ? new Date(arr[index - 1].createdAt).toLocaleDateString("en-US", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    })
+                  : null;
+
+              const showDate = date !== prevDate;
+              const isLast = index === arr.length - 1;
+              return (
+                <div key={index}>
+                  {showDate && (
+                    <h3 className="mb-2 mt-3 text-xs font-semibold uppercase tracking-wider text-ink-500 first:mt-0">
+                      {date}
+                    </h3>
+                  )}
+                  <TimelineRow isLast={isLast}>
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="text-[13px] font-semibold text-ink">{event.title}</span>
+                      <span className="shrink-0 text-[11px] tabular-nums text-ink-400">{time}</span>
+                    </div>
+
+                    {type === "ProfileView" && (
+                      <div className="mt-1.5 flex items-center gap-2">
+                        <Avatar src={event.metaData?.athleteImg} name={event.metaData?.athleteName} size="xs" />
+                        <span className="text-xs text-ink-600">{event.metaData?.athleteName}</span>
+                      </div>
+                    )}
+
+                    {type === "Filters" && (
+                      <div className="mt-1 space-y-0.5 text-xs text-ink-500">
+                        {Object.entries(event.metaData?.filter || {}).map(([key, val]) => (
+                          <div key={key}>
+                            <span className="text-ink-400">{key}:</span> {String(val)}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {type !== "ProfileView" && type !== "Filters" && event.description && (
+                      <p className="mt-1 text-xs text-ink-500">{event.description}</p>
+                    )}
+                  </TimelineRow>
+                </div>
+              );
+            })
+          ) : (
+            <EmptyState title="No activity yet">This user hasn&apos;t done anything we track.</EmptyState>
+          )}
+          {loadingMore && <p className="py-2 text-center text-xs text-ink-500">Loading more...</p>}
+        </div>
+      </Dialog>
+
+      {isDelete && (
+        <DeleteModal
+          isOpen={isDelete}
+          onClick={() => setIsDelete(false)}
+          onNext={handleDelete}
+          message={"This user will be permanently deleted."}
+          title={"Delete user?"}
+          loading={deleteLoading}
+        />
+      )}
+      {isSuccess && (
+        <SuccessModal
+          onClick={() => {
+            setIsSuccess(false);
+          }}
+          title={`User ${successType}`}
+          message={`User has been ${successType} successfully.`}
+        />
+      )}
     </div>
   );
 }

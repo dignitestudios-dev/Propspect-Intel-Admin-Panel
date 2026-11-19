@@ -108,11 +108,11 @@ export default function Education({ setSubmit, onNext }) {
   return (
     <form onSubmit={formik.handleSubmit} className="min-h-screen font-sans max-w-6xl mx-auto py-10">
       <div className="flex justify-between items-center mb-6">
-        <h3 className="font-bold text-gray-800 text-lg">Education</h3>
+        <h3 className="font-semibold text-ink text-lg">Education</h3>
         <button
           type="button"
           onClick={addInstitution}
-          className="px-6 py-2 rounded-xl border-2 border-[#0085CA] text-[#0085CA] font-bold text-sm hover:bg-blue-50 transition-colors"
+          className="px-6 py-2 rounded-xl border-2 border-[#0085CA] text-[#0085CA] font-semibold text-sm hover:bg-blue-50 transition-colors"
         >
           Add Institution
         </button>
@@ -120,9 +120,9 @@ export default function Education({ setSubmit, onNext }) {
 
       <div className="space-y-6">
         {formik.values.institutions.map((inst, index) => (
-          <div key={inst.id} className="p-6 rounded-2xl border-2 border-gray-200 relative">
+          <div key={inst.id} className="p-6 rounded-2xl border-2 border-ink-200 relative">
             <div className="flex justify-between items-center mb-6">
-              <h4 className="font-bold text-gray-600">Institution {index + 1}</h4>
+              <h4 className="font-semibold text-ink-600">Institution {index + 1}</h4>
               <button
                 type="button"
                 onClick={() => removeInstitution(index)}
@@ -138,7 +138,7 @@ export default function Education({ setSubmit, onNext }) {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {/* <div>
-                <label className="block text-gray-600 text-sm mb-1">Institution Name</label>
+                <label className="block text-ink-600 text-sm mb-1">Institution Name</label>
                 <input
                   type="text"
                   value={inst.name}
@@ -147,12 +147,12 @@ export default function Education({ setSubmit, onNext }) {
                   className="w-full p-3 border rounded-xl text-sm outline-none"
                 />
                 {formik.errors.institutions?.[index]?.name && formik.touched.institutions?.[index]?.name && (
-                  <span className="text-red-500 text-xs">{formik.errors.institutions[index].name}</span>
+                  <span className="text-red-600 text-xs">{formik.errors.institutions[index].name}</span>
                 )}
               </div> */}
 
               <div className="relative ">
-                <label className="block text-gray-600 text-sm mb-1">
+                <label className="block text-ink-600 text-sm mb-1">
                   Institution Name
                 </label>
 
@@ -161,24 +161,24 @@ export default function Education({ setSubmit, onNext }) {
                   onClick={() =>
                     setOpenIndex(openIndex === index ? null : index)
                   }
-                  className="w-full bg-white p-3 border rounded-xl text-sm cursor-pointer flex items-center justify-between"
+                  className="w-full bg-white/70 p-3 border rounded-xl text-sm cursor-pointer flex items-center justify-between"
                 >
-                  <span className="text-gray-700">
+                  <span className="text-ink-700">
                     {inst.name || "Select Institution"}
                   </span>
 
-                  <span className="text-gray-400"><IoIosArrowDropdownCircle /></span>
+                  <span className="text-ink-400"><IoIosArrowDropdownCircle /></span>
                 </div>
 
 
                 {openIndex === index && (
-                  <div className="absolute z-10 w-full mt-2 border rounded-xl bg-white shadow-lg max-h-60 overflow-y-auto">
+                  <div className="absolute z-10 w-full mt-2 border rounded-xl bg-white/70 shadow-lg max-h-60 overflow-y-auto">
                     {isLoading && (
                       <div className="p-3 space-y-2">
                         {Array.from({ length: 5 }).map((_, i) => (
                           <div key={i} className="flex items-center gap-3 animate-pulse">
-                            <div className="w-8 h-8 bg-gray-200 rounded-full"></div>
-                            <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                            <div className="w-8 h-8 bg-ink-100 rounded-full"></div>
+                            <div className="h-4 bg-ink-100 rounded w-3/4"></div>
                           </div>
                         ))}
                       </div>
@@ -204,7 +204,7 @@ export default function Education({ setSubmit, onNext }) {
                           className="w-8 h-8 rounded-full object-cover"
                         />
 
-                        <span className="text-sm text-gray-700">
+                        <span className="text-sm text-ink-700">
                           {school.name}
                         </span>
                       </div>
@@ -219,14 +219,14 @@ export default function Education({ setSubmit, onNext }) {
                   </div>
                 )}
                 {formik.errors.institutions?.[index]?.name && (
-                  <span className="text-red-500 text-xs">
+                  <span className="text-red-600 text-xs">
                     {formik.errors.institutions[index].name}
                   </span>
                 )}
 
               </div>
               <div>
-                <label className="block text-gray-600 text-sm mb-1">Year Started</label>
+                <label className="block text-ink-600 text-sm mb-1">Year Started</label>
                 <select
                   value={inst.startYear}
                   onChange={(e) => updateField(index, "startYear", e.target.value)}
@@ -240,12 +240,12 @@ export default function Education({ setSubmit, onNext }) {
                   ))}
                 </select>
                 {formik.errors.institutions?.[index]?.startYear && formik.touched.institutions?.[index]?.startYear && (
-                  <span className="text-red-500 text-xs">{formik.errors.institutions[index].startYear}</span>
+                  <span className="text-red-600 text-xs">{formik.errors.institutions[index].startYear}</span>
                 )}
               </div>
 
               <div>
-                <label className="block text-gray-600 text-sm mb-1">Year Ended</label>
+                <label className="block text-ink-600 text-sm mb-1">Year Ended</label>
                 <select
                   value={inst.endYear}
                   onChange={(e) => updateField(index, "endYear", e.target.value)}
@@ -259,12 +259,12 @@ export default function Education({ setSubmit, onNext }) {
                   ))}
                 </select>
                 {formik.errors.institutions?.[index]?.endYear && formik.touched.institutions?.[index]?.endYear && (
-                  <span className="text-red-500 text-xs">{formik.errors.institutions[index].endYear}</span>
+                  <span className="text-red-600 text-xs">{formik.errors.institutions[index].endYear}</span>
                 )}
               </div>
 
               <div>
-                <label className="block text-gray-600 text-sm mb-1">Field Of Study</label>
+                <label className="block text-ink-600 text-sm mb-1">Field Of Study</label>
                 <input
                   type="text"
                   value={inst.field}
@@ -273,12 +273,12 @@ export default function Education({ setSubmit, onNext }) {
                   className="w-full p-3 border rounded-xl text-sm outline-none"
                 />
                 {formik.errors.institutions?.[index]?.field && formik.touched.institutions?.[index]?.field && (
-                  <span className="text-red-500 text-xs">{formik.errors.institutions[index].field}</span>
+                  <span className="text-red-600 text-xs">{formik.errors.institutions[index].field}</span>
                 )}
               </div>
 
               <div>
-                <label className="block text-gray-600 text-sm mb-1">GPA</label>
+                <label className="block text-ink-600 text-sm mb-1">GPA</label>
                 <input
                   type="number"
                   value={inst.gpa}
@@ -288,7 +288,7 @@ export default function Education({ setSubmit, onNext }) {
                   className="w-full p-3 border rounded-xl text-sm outline-none"
                 />
                 {formik.errors.institutions?.[index]?.gpa && formik.touched.institutions?.[index]?.gpa && (
-                  <span className="text-red-500 text-xs">{formik.errors.institutions[index].gpa}</span>
+                  <span className="text-red-600 text-xs">{formik.errors.institutions[index].gpa}</span>
                 )}
               </div>
             </div>

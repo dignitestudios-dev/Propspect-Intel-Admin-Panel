@@ -22,11 +22,7 @@ const CountDown = ({ isActive, setIsActive, seconds, setSeconds }) => {
   };
 
   return (
-    <div className="countdown">
-      <p className="text-[13px] font-bold">
-        {formatTime(seconds)}
-      </p>
-    </div>
+    <span className="countdown">{formatTime(seconds)}</span>
   );
 };
 

@@ -1,14 +1,5 @@
 import { useState } from "react";
-import { FaChevronDown, FaFootballBall } from "react-icons/fa";
-import {
-  FiSearch,
-  FiEye,
-  FiTrash2,
-  FiUpload,
-  FiPlus,
-  FiDownload,
-  FiEdit2,
-} from "react-icons/fi";
+import { ChevronDown, Search, Eye, Trash2, Upload, Plus, Download, Pencil, Trophy } from "lucide-react";
 import { useNavigate } from "react-router";
 import AddAthleteModal from "../../components/athlete/AddAthleteModal";
 import AthleteAiModal from "../../components/athlete/AthleteAiModal";
@@ -28,6 +19,13 @@ import axiosinstance from "../../axios";
 import { ErrorToast, SuccessToast } from "../../components/global/Toaster";
 import StatsSkeleton from "../../components/global/StatsSkeleton";
 import { Emptyimg } from "../../assets/export";
+import Section, { PageHeader } from "../../ui/Section";
+import Badge from "../../ui/Badge";
+import Avatar from "../../ui/Avatar";
+import Button from "../../ui/Button";
+import EmptyState from "../../ui/EmptyState";
+import Segmented from "../../ui/Segmented";
+import { TABLE, THEAD, TH, TR, TD } from "../../ui/table";
 const positions = [
   "Point Guard",
   "Shooting Guard",
@@ -287,37 +285,21 @@ export default function Atheletes() {
     }
   };
 
+  const iconBtn = "h-8 w-8 inline-flex items-center justify-center rounded-md text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink";
+  const allChecked = !!data?.data?.length && selectedIds.length === data?.data?.length;
+
   return (
-    <div className="w-full space-y-6">
-      <div className="  px-4 py-4 ">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 text-sm text-gray-400">
-              <FaFootballBall className="text-2xl text-black" />
-              <span className="text-xl font-semibold text-gray-900 mt-1">
-                Athlete Management
-              </span>
-            </div>
-
-            <p className="text-sm px-9 text-gray-500">
-              Manage your application users
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3 flex-wrap">
-            {/* Upload CSV */}
+    <div className="w-full space-y-5">
+      <PageHeader
+        title="Athlete management"
+        description="Add, import, export and archive athlete profiles."
+        actions={
+          <>
             <label
-              className={`flex items-center gap-2 px-4 py-2 text-sm rounded-md cursor-pointer 
-  bg-green-600 hover:bg-green-700 text-white`}
+              className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-ink-900/[0.12] bg-white/70 px-3.5 text-[13px] font-medium text-ink shadow-card transition-colors hover:bg-white ${csvLoading ? "pointer-events-none opacity-60" : ""}`}
             >
-              <FiUpload />
-              <span>
-                {csvLoading
-                  ? "Uploading..."
-                  : uploaded
-                    ? "Uploaded"
-                    : "Upload CSV"}
-              </span>
+              <Upload className="h-4 w-4" />
+              <span>{csvLoading ? "Uploading..." : uploaded ? "Uploaded" : "Upload CSV"}</span>
               <input
                 type="file"
                 accept=".csv"
@@ -330,128 +312,97 @@ export default function Atheletes() {
               />
             </label>
 
-            {/* Add Athlete */}
-            <button
-              onClick={() => setIsAddAthlete(true)}
-              className="flex items-center gap-2 px-4 py-2 text-sm rounded-md bg-blue-600 text-white hover:bg-blue-700"
-            >
-              <FiPlus />
-              <span>Add Athlete</span>
-            </button>
+            <Button variant="secondary" onClick={handleDownloadTemplate} disabled={templateLoading}>
+              <Download className="h-4 w-4" />
+              {templateLoading ? "Downloading..." : "Template"}
+            </Button>
 
-            <button
-              onClick={handleDownloadTemplate}
-              disabled={templateLoading}
-              className="flex items-center gap-2 px-4 py-2 text-sm rounded-md bg-purple-600 text-white hover:bg-purple-700"
-            >
-              <FiDownload />
-              <span>{templateLoading ? "Downloading..." : "Template"}</span>
-            </button>
+            <Button variant="secondary" onClick={handleCSVExport} disabled={csvExportLoading}>
+              <Download className="h-4 w-4" />
+              {csvExportLoading ? "Exporting..." : selectedIds.length ? `Export ${selectedIds.length} CSV` : "Export CSV"}
+            </Button>
 
-            <button
-              onClick={handleCSVExport}
-              disabled={csvExportLoading}
-              className="flex items-center gap-2 px-4 py-2 text-sm rounded-md bg-orange-500 text-white hover:bg-orange-600"
-            >
-              <FiDownload />
-              <span>{csvExportLoading ? "Exporting..." : "Export CSV"}</span>
-            </button>
-          </div>
-        </div>
+            <Button variant="primary" onClick={() => setIsAddAthlete(true)}>
+              <Plus className="h-4 w-4" />
+              Add athlete
+            </Button>
+          </>
+        }
+      />
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {atheleteCountLoading ? (
+          <StatsSkeleton count={3} />
+        ) : atheleteCountisError ? (
+          <div className="card col-span-3 p-4 text-center text-sm text-red-600">Couldn&apos;t load athlete statistics.</div>
+        ) : (
+          [
+            { label: "Total athletes", value: atheleteCount?.totalAthlete },
+            { label: "Active athletes", value: atheleteCount?.activeAthlete },
+            { label: "Pending requests", value: atheleteCount?.intrestPending },
+          ].map((item, i) => (
+            <div key={i} className="card p-4">
+              <p className="text-[13px] text-ink-500">{item.label}</p>
+              <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">{item.value ?? 0}</p>
+            </div>
+          ))
+        )}
       </div>
 
-      <div className="border-2 border-white p-4 rounded-xl bg-white bg-opacity-30">
-        <h1 className="p-2 pb-4 pt-0 font-bold">Overview</h1>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 ">
-          {atheleteCountLoading ? (
-            <StatsSkeleton count={3} />
-          ) : (
-            [
-              { label: "Total Athletes", value: atheleteCount?.totalAthlete },
-              { label: "Active Athletes", value: atheleteCount?.activeAthlete },
-              {
-                label: "Pending Requests",
-                value: atheleteCount?.intrestPending,
-              },
-            ].map((item, i) => (
-              <div
-                key={i}
-                className="border border-white p-4 rounded-xl shadow-sm  text-center bg-gray-100 bg-opacity-30"
-              >
-                <h2 className="text-[24px] font-bold text-gray-900">
-                  {item.value}
-                </h2>
-                <p className="text-sm mt-4 text-gray-500 ">{item.label}</p>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
+      <Section title="All athletes" flush>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-900/10 px-4 py-3">
+          <Segmented
+            label="Athlete status"
+            value={tabs}
+            onChange={handleTabChange}
+            options={[
+              { value: "All", label: "All" },
+              { value: "Active", label: "Active" },
+              { value: "Archived", label: "Archived" },
+            ]}
+          />
 
-      <div className="border-2 border-white p-4 rounded-xl bg-white bg-opacity-30  shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4 p-2">
-          <div className="flex gap-2 border border-white rounded-xl p-2 bg-[#EAEEF8] ">
-            {["All", "Active", "Archived"].map((tab, i) => (
-              <button
-                key={i}
-                className={`px-12 py-1.5 rounded-md text-sm font-medium ${tab === tabs
-                    ? "bg-white text-black"
-                    : "text-gray-500 hover:bg-gray-50"
-                  }`}
-                onClick={() => handleTabChange(tab)}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {selectedIds.length > 0 && (
+              <>
+                <span className="text-[13px] text-ink-500">{selectedIds.length} selected</span>
+                {tabs === "Archived" ? (
+                  <Button variant="secondary" size="sm" onClick={handleUnBulkArchive} disabled={archiveLoading}>
+                    {archiveLoading ? "Unarchiving..." : "Unarchive"}
+                  </Button>
+                ) : (
+                  <Button variant="secondary" size="sm" onClick={handleBulkArchive} disabled={archiveLoading}>
+                    {archiveLoading ? "Archiving..." : "Archive"}
+                  </Button>
+                )}
+              </>
+            )}
 
-          <div className="flex items-center gap-3">
             <div className="relative">
-              <button
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => setFilterOpen(!filterOpen)}
-                className="border rounded-md px-3 py-1.5 text-sm text-gray-600 flex items-center"
+                aria-expanded={filterOpen}
               >
-                Filter By
-                <FaChevronDown className="ml-2" />
-              </button>
+                Filter{gradYear ? ` · ${gradYear}` : ""}
+                <ChevronDown className="h-3.5 w-3.5" />
+              </Button>
 
               {filterOpen && (
-                <div className="absolute right-0 mt-2 w-64 bg-white border rounded-lg shadow-lg p-4 z-50 space-y-4">
-                  {/* Age Range */}
-
-                  {/* <div>
-                    <label className="text-sm font-medium text-gray-600">
-                      Age Range
-                    </label>
-
-                    <select
-                      value={selectedAgeRange}
-                      onChange={(e) => setSelectedAgeRange(e.target.value)}
-                      className="w-full mt-1 border rounded-md px-2 py-1"
-                    >
-                      <option value="">Select Age</option>
-
-                      {ageRanges.map((age, i) => (
-                        <option key={i} value={age}>
-                          {age}
-                        </option>
-                      ))}
-                    </select>
-                  </div> */}
-
-                  {/* {grad year} */}
-
+                <div className="glass-menu absolute right-0 z-50 mt-2 w-64 space-y-4 p-4">
                   <div>
-                    <label className="text-sm font-medium text-gray-600">
-                      Grad Year
+                    <label htmlFor="grad-year" className="text-[13px] font-medium text-ink-700">
+                      Grad year
                     </label>
 
                     <select
+                      id="grad-year"
                       value={selectedGradYear}
                       onChange={(e) => setSelectedGradYear(e.target.value)}
-                      className="w-full mt-1 border rounded-md px-2 py-1"
+                      className="mt-1.5 h-9 w-full rounded-lg border border-ink-900/[0.12] bg-white/80 px-2.5 text-[13px] text-ink focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20"
                     >
-                      <option value="">Select Grad Year</option>
+                      <option value="">Select grad year</option>
                       {Array.from({ length: 5 }, (_, i) => (
                         <option key={i} value={(2027 + i).toString()}>
                           {2027 + i}
@@ -460,180 +411,144 @@ export default function Atheletes() {
                     </select>
                   </div>
 
-                  {/* Position */}
-                  {/* <div>
-                    <label className="text-sm font-medium text-gray-600">
-                      Position
-                    </label>
-
-                    <select
-                      value={selectedPosition}
-                      onChange={(e) => setSelectedPosition(e.target.value)}
-                      className="w-full mt-1 border rounded-md px-2 py-1"
-                    >
-                      <option value="">Select Position</option>
-
-                      {positions.map((pos, i) => (
-                        <option key={i} value={pos}>
-                          {pos}
-                        </option>
-                      ))}
-                    </select>
-                  </div> */}
-
-                  {/* Buttons */}
-                  <div className="flex justify-between pt-2">
-                    <button
-                      onClick={handleResetFilter}
-                      className="px-3 py-1 text-sm border rounded-md"
-                    >
+                  <div className="flex justify-between gap-2 pt-1">
+                    <Button variant="secondary" size="sm" onClick={handleResetFilter}>
                       Reset
-                    </button>
-
-                    <button
-                      onClick={handleApplyFilter}
-                      className="px-3 py-1 text-sm bg-blue-600 text-white rounded-md"
-                    >
+                    </Button>
+                    <Button variant="primary" size="sm" onClick={handleApplyFilter}>
                       Apply
-                    </button>
+                    </Button>
                   </div>
                 </div>
               )}
             </div>
+
             <div className="relative">
-              <FiSearch className="absolute left-3 top-2.5 text-gray-400" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
               <input
-                type="text"
+                type="search"
                 value={search}
-                placeholder="Search"
+                placeholder="Search athletes"
+                aria-label="Search athletes"
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-9 pr-3 py-2 border rounded-md text-sm focus:outline-none"
+                className="h-8 w-48 rounded-lg border border-ink-900/[0.12] bg-white/70 pl-9 pr-3 text-[13px] text-ink shadow-card placeholder:text-ink-400 focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20"
               />
             </div>
           </div>
         </div>
 
-        <div className="flex justify-end p-2">
-          {tabs === "Archived" ? (
-            <button
-              onClick={handleUnBulkArchive}
-              className="border rounded-md px-3 py-1.5 text-sm text-green-600"
-            >
-              {archiveLoading ? "Unarchiving..." : "Unarchive"}
-            </button>
-          ) : (
-            <button
-              onClick={handleBulkArchive}
-              className="border rounded-md px-3 py-1.5 text-sm text-gray-600"
-            >
-              {archiveLoading ? "Archiving..." : "Archive"}
-            </button>
-          )}
-        </div>
-
-        <div className="overflow-x-auto border rounded-xl mt-4">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-black border-b">
-                <th className="px-5 py-3">
+        <div className="overflow-x-auto">
+          <table className={TABLE}>
+            <thead className={THEAD}>
+              <tr>
+                <th className={`${TH} w-10`}>
                   <input
                     type="checkbox"
-                    checked={selectedIds.length === data?.data?.length}
+                    aria-label="Select all athletes"
+                    checked={allChecked}
+                    disabled={isLoading || !data?.data?.length}
                     onChange={(e) => {
                       if (e.target.checked) {
-                        setSelectedIds(data?.data?.map((a) => a._id));
+                        setSelectedIds(data?.data?.map((a) => a._id) ?? []);
                       } else {
                         setSelectedIds([]);
                       }
                     }}
-                    className="form-checkbox h-5 w-5 text-blue-600"
+                    className="h-4 w-4 rounded border-ink-300 accent-signal"
                   />
                 </th>
-                <th className="px-5 py-3">Athlete</th>
-                <th className="py-3">Position</th>
-                <th className="py-3">Age</th>
-                <th className="py-3">Interests</th>
-                <th className="py-3">Status</th>
-                <th className="py-3">Action</th>
+                <th className={TH}>Athlete</th>
+                <th className={TH}>Position</th>
+                <th className={TH}>Age</th>
+                <th className={TH}>Interests</th>
+                <th className={TH}>Status</th>
+                <th className={`${TH} text-right`}>Actions</th>
               </tr>
             </thead>
 
             <tbody>
               {isLoading ? (
-                <TableSkeleton />
+                <TableSkeleton rows={6} columns={7} />
               ) : isError ? (
-                <div className="col-span-3 text-center text-red-500">
-                  Error loading athlete data
-                </div>
+                <tr>
+                  <td colSpan="7">
+                    <EmptyState title="Couldn't load athletes">Check your connection and refresh the page.</EmptyState>
+                  </td>
+                </tr>
               ) : data?.data?.length === 0 ? (
                 <tr>
-                  <td colSpan="6" className="text-center py-4 text-gray-500">
-                    No athlete found
+                  <td colSpan="7">
+                    <EmptyState icon={Trophy} title="No athletes found">
+                      {search || gradYear ? "Try a different search or clear the filter." : "Add an athlete to get started."}
+                    </EmptyState>
                   </td>
                 </tr>
               ) : (
                 data?.data?.map((athlete, i) => (
-                  <tr key={i} className="border-b last:border-none">
-                    <td className="px-5 py-4">
+                  <tr key={i} className={TR}>
+                    <td className={TD}>
                       <input
                         type="checkbox"
+                        aria-label={`Select ${athlete?.basicInfo?.name || "athlete"}`}
                         checked={selectedIds.includes(athlete._id)}
                         onChange={(e) => {
                           if (e.target.checked) {
                             setSelectedIds((prev) => [...prev, athlete._id]);
                           } else {
-                            setSelectedIds((prev) =>
-                              prev.filter((id) => id !== athlete._id),
-                            );
+                            setSelectedIds((prev) => prev.filter((id) => id !== athlete._id));
                           }
                         }}
-                        className="form-checkbox h-5 w-5 text-blue-600"
+                        className="h-4 w-4 rounded border-ink-300 accent-signal"
                       />
                     </td>
-                    <td className="px-5 py-4 flex items-center gap-3">
-                      <div>
-                        <img
-                          src={athlete?.basicInfo?.image || Emptyimg}
-                          alt={athlete?.basicInfo?.name}
-                          className="w-9 h-9 rounded-full object-cover"
-                        />
+                    <td className={TD}>
+                      <div className="flex items-center gap-3">
+                        <Avatar src={athlete?.basicInfo?.image || Emptyimg} name={athlete?.basicInfo?.name} size="sm" />
+                        <span className="block max-w-[170px] truncate font-medium text-ink">
+                          {athlete?.basicInfo?.name || "N/A"}
+                        </span>
                       </div>
-                      <span className="font-medium text-gray-800 max-w-[150px] truncate block">
-                        {athlete?.basicInfo?.name || "N/A"}
-                      </span>
                     </td>
 
-                    <td>{athlete?.basicInfo?.position || "N/A"}</td>
-                    <td>{calculateAge(athlete?.basicInfo?.dob)}</td>
-                    <td>{athlete?.basicInfo?.intrestCount || 0}</td>
+                    <td className={TD}>{athlete?.basicInfo?.position || "N/A"}</td>
+                    <td className={`${TD} tabular-nums`}>{calculateAge(athlete?.basicInfo?.dob)}</td>
+                    <td className={`${TD} tabular-nums`}>{athlete?.basicInfo?.intrestCount || 0}</td>
 
-                    <td>
-                      <span
-                        className={`px-3 py-3 text-xs rounded-md font-medium ${athlete?.isActive
-                            ? "bg-white text-green-600"
-                            : "bg-white text-orange-600"
-                          }`}
-                      >
-                        ● {athlete?.isActive ? "Active" : "Archived"}
-                      </span>
+                    <td className={TD}>
+                      <Badge tone={athlete?.isActive ? "success" : "warn"}>
+                        {athlete?.isActive ? "Active" : "Archived"}
+                      </Badge>
                     </td>
 
-                    <td>
-                      <div className="flex gap-4 text-lg text-text-black">
-                        <FiEye
+                    <td className={TD}>
+                      <div className="flex items-center justify-end gap-0.5">
+                        <button
+                          type="button"
+                          title="View"
+                          aria-label={`View ${athlete?.basicInfo?.name || "athlete"}`}
+                          className={iconBtn}
                           onClick={() => {
                             navigate(`/app/athlete-details/${athlete._id}`, {
                               state: { atheleteCount },
                             });
                           }}
-                          className="cursor-pointer hover:text-gray-700"
-                        />
-
-                        <FiDownload
+                        >
+                          <Eye className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          title="Download CSV"
+                          aria-label={`Download ${athlete?.basicInfo?.name || "athlete"} as CSV`}
+                          className={iconBtn}
                           onClick={() => handleSingleDownload(athlete)}
-                          className="cursor-pointer hover:text-gray-700"
-                        />
-                        <FiEdit2
+                        >
+                          <Download className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          title="Edit"
+                          aria-label={`Edit ${athlete?.basicInfo?.name || "athlete"}`}
+                          className={iconBtn}
                           onClick={() => {
                             dispatch(setFormData(athlete));
                             dispatch(setMode("edit"));
@@ -641,17 +556,22 @@ export default function Atheletes() {
 
                             navigate(`/app/athleteform/${athlete._id}`);
                           }}
-                          className="cursor-pointer hover:text-gray-700"
-                        />
-
-                        <FiTrash2
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          title="Delete"
+                          aria-label={`Delete ${athlete?.basicInfo?.name || "athlete"}`}
+                          className={`${iconBtn} hover:!bg-red-50 hover:!text-red-600`}
                           onClick={() => {
                             setSelectedId(athlete?._id);
 
                             setIsDelete(true);
                           }}
-                          className="cursor-pointer hover:text-red-500"
-                        />
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -660,11 +580,14 @@ export default function Atheletes() {
             </tbody>
           </table>
         </div>
-      </div>
-      <Pagination
-        pagination={data?.pagination || { currentPage: 1, totalPages: 1 }}
-        onPageChange={handlePageChange}
-      />
+        <div className="border-t border-ink-900/10 px-4 pb-3">
+          <Pagination
+            pagination={data?.pagination || { currentPage: 1, totalPages: 1 }}
+            onPageChange={handlePageChange}
+          />
+        </div>
+      </Section>
+
       {isAddAthlete && (
         <AddAthleteModal
           onClick={() => setIsAddAthlete(false)}
@@ -683,8 +606,8 @@ export default function Atheletes() {
             setIsDelete(false);
           }}
           onNext={handleDelete}
-          message={"Athlete will be deleted"}
-          title={"Delete Athlete"}
+          message={"This athlete will be permanently deleted."}
+          title={"Delete athlete?"}
         />
       )}
     </div>

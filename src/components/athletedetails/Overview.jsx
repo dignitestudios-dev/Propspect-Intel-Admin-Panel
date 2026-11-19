@@ -1,51 +1,30 @@
+const List = ({ title, items, empty }) => {
+  const clean = items?.filter((item) => item?.trim()) || [];
+  return (
+    <div className="card p-5">
+      <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-signal-700">{title}</h3>
+
+      {clean.length > 0 ? (
+        <ul className="space-y-3">
+          {clean.map((item, i) => (
+            <li key={i} className="flex items-start gap-3 text-sm text-ink-700">
+              <span className="w-5 shrink-0 text-center font-semibold tabular-nums text-ink">{i + 1}</span>
+              <span className="break-words">{item}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="py-6 text-center text-sm text-ink-500">{empty}</p>
+      )}
+    </div>
+  );
+};
+
 const Overview = ({ athlete }) => {
   return (
-    <div className="bg-white bg-opacity-25 p-4 pt-4 rounded-xl border-2 border-white grid grid-cols-1 md:grid-cols-2 gap-10">
-
-
-      <div className="bg-white bg-opacity-25 rounded-xl border-2 border-white p-8">
-        <h3 className="text-center text-lg font-bold text-[#0085CA] mb-6">
-          STRENGTH
-        </h3>
-
-        {athlete?.strengths?.filter(item => item?.trim())?.length > 0 ? (
-          <ul className="space-y-4">
-            {athlete.strengths.filter(item => item?.trim()).map((item, i) => (
-              <li key={i} className="flex items-center text-gray-700 text-sm">
-                <span className="text-black text-sm font-semibold mr-3 w-5 text-center">
-                  {i + 1}
-                </span>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-gray-500 text-center text-sm">No strengths data found</p>
-        )}
-      </div>
-
-
-      <div className="bg-white bg-opacity-25 rounded-xl border-2 border-white p-8">
-        <h3 className="text-center text-lg font-bold text-[#0085CA] mb-6">
-          WEAKNESS
-        </h3>
-
-        {athlete?.weaknesses?.filter(item => item?.trim())?.length > 0 ? (
-          <ul className="space-y-4">
-            {athlete.weaknesses.filter(item => item?.trim()).map((item, i) => (
-              <li key={i} className="flex items-center text-gray-700 text-sm">
-                <span className="text-black text-sm font-semibold mr-3 w-5 text-center">
-                  {i + 1}
-                </span>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-gray-500 text-center text-sm">No weaknesses data found</p>
-        )}
-      </div>
-
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <List title="Strengths" items={athlete?.strengths} empty="No strengths data found" />
+      <List title="Weaknesses" items={athlete?.weaknesses} empty="No weaknesses data found" />
     </div>
   );
 };

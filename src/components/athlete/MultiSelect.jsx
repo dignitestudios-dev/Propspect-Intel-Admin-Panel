@@ -31,18 +31,18 @@ export const MultiSelector = ({ label, name, options, formik, isMulti = false })
 
     return (
         <div className="md:col-span-2 flex flex-col gap-2">
-            <label className="block text-sm font-bold text-gray-700">{label}</label>
+            <label className="block text-[13px] font-medium text-ink-700">{label}</label>
 
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-2">
                 {options.map((opt) => (
                     <button
                         key={opt}
                         type="button"
                         onClick={() => handleSelect(opt)}
-                        className={`px-6 py-2.5 rounded-xl text-sm font-medium border transition-all ${
+                        className={`h-9 rounded-lg border px-4 text-[13px] font-medium transition-colors ${
                             isSelected(opt)
-                                ? "bg-[#0085CA] text-white border-[#0085CA]"
-                                : "bg-white text-gray-500 border-gray-100"
+                                ? "border-signal bg-signal text-white"
+                                : "border-ink-900/[0.12] bg-white/70 text-ink-600 shadow-card hover:bg-white"
                         }`}
                     >
                         {opt}
@@ -51,7 +51,7 @@ export const MultiSelector = ({ label, name, options, formik, isMulti = false })
             </div>
 
             {formik.touched[name] && formik.errors[name] && (
-                <span className="text-red-500 text-xs">{formik.errors[name]}</span>
+                <span className="text-xs text-red-600">{formik.errors[name]}</span>
             )}
         </div>
     );

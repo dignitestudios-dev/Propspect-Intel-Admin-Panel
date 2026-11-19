@@ -1,24 +1,16 @@
 import React, { useState } from "react";
-import {
-  FiArrowLeft,
-  FiDownload,
-  FiEdit,
-  FiTrash2,
-  FiArchive,
-  FiUser,
-  FiHeart,
-  FiTrendingUp,
-} from "react-icons/fi";
-import { FiMail, FiPhone } from "react-icons/fi";
-import { HiLocationMarker, HiCalendar } from "react-icons/hi";
+import { ArrowLeft, Download, Pencil, Trash2, Archive, ArchiveRestore, Users, User, Heart, TrendingUp, Phone, MapPin, Calendar } from "lucide-react";
+import Section from "../../ui/Section";
+import Badge from "../../ui/Badge";
+import Avatar from "../../ui/Avatar";
+import Button from "../../ui/Button";
+import Segmented from "../../ui/Segmented";
 import Overview from "../../components/athletedetails/Overview";
 import Athlete from "../../components/athletedetails/Athlete";
 import Stats from "../../components/athletedetails/Stats";
 import Education from "../../components/athletedetails/Education";
 import Achievements from "../../components/athletedetails/Achievements";
 import Media from "../../components/athletedetails/Media";
-import { Users } from "lucide-react";
-import { TbPdf } from "react-icons/tb";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getAtheleteById } from "../../lib/query/queryFn";
@@ -151,296 +143,179 @@ export default function AthleteDetails() {
   };
 
   return (
-    <div className="w-full min-h-screen p-6 font-sans space-y-6">
+    <div className="w-full space-y-5">
       {isLoading ? (
         <DetailPageSkeleton />
       ) : (
         <>
-          <div
+          <button
+            type="button"
             onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-lg font-bold text-black cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-md py-1 text-[13px] font-medium text-ink-600 transition-colors hover:text-ink"
           >
-            <FiArrowLeft />
-            <span>Athlete Details</span>
-          </div>
+            <ArrowLeft className="h-4 w-4" />
+            Back
+          </button>
 
-          <div className=" rounded-2xl p-2 space-y-6">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-              <div className="flex items-center gap-4">
-                <img
-                  src={athlete?.basicInfo?.image || Emptyimg}
-                  alt="athlete"
-                  className="w-16 h-16 rounded-full object-cover"
-                />
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-center gap-4">
+              <Avatar src={athlete?.basicInfo?.image || Emptyimg} name={athlete?.basicInfo?.name} size="xl" />
 
-                <div>
-                  <div className="flex items-start gap-2">
-                    <div className="min-w-0 max-w-[500px]">
-                      <h2
-                        className="text-xl font-semibold text-gray-900 break-words"
-                        title={athlete?.basicInfo?.name}
-                      >
-                        {athlete?.basicInfo?.name || "N/A"}
-                      </h2>
-                    </div>
-
-                    {athlete?.basicInfo?.status?.length > 0 ? (
-                      <div className="flex flex-wrap justify-center gap-1">
-                        {athlete?.basicInfo?.status?.map((tag, idx) => {
-                          const colors = [
-                            { bg: "#FF3A44", text: "#fff" },
-                            { bg: "#3FB185", text: "#fff" },
-                            { bg: "#7A4D8B", text: "#fff" },
-                          ];
-
-                          const color = colors[idx % colors.length];
-
-                          return (
-                            <span
-                              key={idx}
-                              className="py-1 px-2 text-[10px] rounded-full font-semibold"
-                              style={{
-                                border: `1px solid ${color.bg}`,
-                                color: "black",
-                              }}
-                            >
-                              {tag.toUpperCase()}
-                            </span>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <span className="py-1 px-2 text-[10px] rounded-full bg-gray-200 text-gray-500 font-semibold">
-                        N/A
-                      </span>
-                    )}
-                  </div>
-
-                  <button
-                    onClick={handleDownloadCSV}
-                    className="mt-2 border-2  border-gray-300 p-2 rounded-lg flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700"
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1
+                    className="max-w-[500px] break-words text-xl font-semibold text-ink"
+                    title={athlete?.basicInfo?.name}
                   >
-                    <TbPdf />
-                    Download CSV
-                    <FiDownload />
-                  </button>
+                    {athlete?.basicInfo?.name || "N/A"}
+                  </h1>
+
+                  {athlete?.basicInfo?.status?.length > 0 ? (
+                    athlete?.basicInfo?.status?.map((tag, idx) => (
+                      <Badge key={idx} tone="info" dot={false}>
+                        {tag.toUpperCase()}
+                      </Badge>
+                    ))
+                  ) : (
+                    <Badge tone="neutral" dot={false}>N/A</Badge>
+                  )}
+                  <Badge tone={athlete?.isActive ? "success" : "warn"}>
+                    {athlete?.isActive ? "Active" : "Archived"}
+                  </Badge>
                 </div>
-              </div>
 
-              <div className="flex flex-wrap gap-3 ">
                 <button
-                  onClick={() =>
-                    navigate(`/app/athlete-interests/${athlete._id}`, {
-                      state: { athlete, atheleteCount },
-                    })
-                  }
-                  className="px-4 py-2 font-bold border-2 border-gray-200 rounded-lg text-sm hover:bg-gray-50 flex items-center gap-2"
+                  type="button"
+                  onClick={handleDownloadCSV}
+                  className="mt-1.5 inline-flex items-center gap-1.5 text-[13px] font-medium text-signal-700 hover:underline"
                 >
-                  <Users /> Interests ({athlete?.basicInfo?.intrestCount})
-                </button>
-                <button
-                  onClick={() => setIsDelete(true)}
-                  className="px-4 py-2 border font-bold border-red-200 text-red-600 rounded-lg text-sm hover:bg-red-50 flex items-center gap-2"
-                >
-                  <FiTrash2 />
-                  Delete
-                </button>
-                <button
-                  onClick={handleBulkArchive}
-                  className="px-4 py-2 font-bold border rounded-lg text-sm hover:bg-gray-50 flex items-center gap-2"
-                >
-                  <FiArchive />
-                  {archiveLoading
-                    ? "Processing..."
-                    : athlete?.isActive
-                      ? "Archive"
-                      : "Unarchive"}
-                </button>
-                <button
-                  onClick={() => {
-                    dispatch(setFormData(athlete));
-                    dispatch(setMode("edit"));
-                    dispatch(setAthleteId(athlete._id));
-
-                    navigate(`/app/athleteform/${athlete._id}`);
-                  }}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm flex items-center gap-2 hover:bg-blue-700"
-                >
-                  <FiEdit />
-                  Edit
+                  <Download className="h-3.5 w-3.5" />
+                  Download CSV
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-[#E2E8F0] bg-opacity-60  border border-gray-60  rounded-xl p-4">
-              {[
-                { label: "Age", value: calculateAge(athlete?.basicInfo?.dob) },
-                {
-                  label: "Height",
-                  value: `${athlete?.basicInfo?.height}` || "N/A",
-                },
-                {
-                  label: "Weight",
-                  value: `${athlete?.basicInfo?.weight} lbs` || "N/A",
-                },
-                {
-                  label: "Position",
-                  value: athlete?.basicInfo?.position || "N/A",
-                },
-              ]?.map((item) => (
-                <div
-                  key={item.label}
-                  className="rounded-xl space-y-3 p-4 text-center shadow-md bg-[#FFFFFF4D] border-white border"
-                >
-                  <p className="text-[16px] text-black">{item.label}</p>
-                  <p className="text-[28px] font-bold text-gray-900 mt-1">
-                    {item.value}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="p-6 shadow-sm space-y-4 bg-white bg-opacity-25 border-2 border-white rounded-2xl">
-            <h3 className="text-sm font-semibold text-gray-700">
-              Basic Information
-            </h3>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
-              {/* <Info label="Email" value={athlete?.basicInfo?.email || "N/A"} /> */}
-              <Info
-                label="Phone"
-                value={`${formatPhoneNumber(athlete?.basicInfo?.phone) || "N/A"}`}
-              />
-              <Info label="State" value={athlete?.basicInfo?.state || "N/A"} />
-              <Info
-                label="Date of Birth"
-                value={formatDate(athlete?.basicInfo?.dob) || "N/A"}
-              />
-            </div>
-          </div>
-          <div className="flex gap-4 bg-[#E2E8F0]  border border-gray-60 bg-opacity-30 rounded-2xl p-2">
-            {[
-              "Overview",
-              "Family",
-              "Athlete",
-              // "Stats",
-              // "Education",
-              // "Achievements",
-              // "Media",
-            ].map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`flex-grow px-4 py-2 text-sm font-medium rounded-lg transition ${
-                  activeTab === tab
-                    ? "bg-white text-[#1A202C]"
-                    : "text-gray-500 hover:text-gray-700"
-                }`}
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="secondary"
+                onClick={() =>
+                  navigate(`/app/athlete-interests/${athlete._id}`, {
+                    state: { athlete, atheleteCount },
+                  })
+                }
               >
-                {tab}
-              </button>
+                <Users className="h-4 w-4" />
+                Interests ({athlete?.basicInfo?.intrestCount})
+              </Button>
+              <Button variant="secondary" onClick={handleBulkArchive} disabled={archiveLoading}>
+                {athlete?.isActive ? <Archive className="h-4 w-4" /> : <ArchiveRestore className="h-4 w-4" />}
+                {archiveLoading ? "Processing..." : athlete?.isActive ? "Archive" : "Unarchive"}
+              </Button>
+              <Button variant="danger" onClick={() => setIsDelete(true)}>
+                <Trash2 className="h-4 w-4" />
+                Delete
+              </Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  dispatch(setFormData(athlete));
+                  dispatch(setMode("edit"));
+                  dispatch(setAthleteId(athlete._id));
+
+                  navigate(`/app/athleteform/${athlete._id}`);
+                }}
+              >
+                <Pencil className="h-4 w-4" />
+                Edit
+              </Button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {[
+              { label: "Age", value: calculateAge(athlete?.basicInfo?.dob) },
+              { label: "Height", value: `${athlete?.basicInfo?.height}` || "N/A" },
+              { label: "Weight", value: `${athlete?.basicInfo?.weight} lbs` || "N/A" },
+              { label: "Position", value: athlete?.basicInfo?.position || "N/A" },
+            ]?.map((item) => (
+              <div key={item.label} className="card p-4">
+                <p className="text-[13px] text-ink-500">{item.label}</p>
+                <p className="mt-2 truncate text-2xl font-semibold tabular-nums text-ink">{item.value}</p>
+              </div>
             ))}
           </div>
 
+          <Section title="Basic information">
+            <div className="grid grid-cols-1 gap-3 text-sm md:grid-cols-2 lg:grid-cols-3">
+              <Info label="Phone" value={`${formatPhoneNumber(athlete?.basicInfo?.phone) || "N/A"}`} />
+              <Info label="State" value={athlete?.basicInfo?.state || "N/A"} />
+              <Info label="Date of Birth" value={formatDate(athlete?.basicInfo?.dob) || "N/A"} />
+            </div>
+          </Section>
+
+          <Segmented
+            label="Athlete sections"
+            value={activeTab}
+            onChange={setActiveTab}
+            options={[
+              { value: "Overview", label: "Overview" },
+              { value: "Family", label: "Family" },
+              { value: "Athlete", label: "Athlete" },
+            ]}
+          />
+
           <div className="min-h-[300px]">
             {activeTab === "Family" && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-2">
-                <FamilyCard
-                  title="Parents"
-                  icon={<FiHeart className="text-red-500" />}
-                >
-                  <div className="space-y-3">
-                    <DataRow
-                      label="Mother"
-                      value={athlete?.family?.motherName || "N/A"}
-                    />
-                    <DataRow
-                      label="Occupation"
-                      value={athlete.family.motherOccupation || "N/A"}
-                    />
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                <FamilyCard title="Parents" icon={<Heart className="h-4 w-4 text-red-500" />}>
+                  <div className="space-y-2">
+                    <DataRow label="Mother" value={athlete?.family?.motherName || "N/A"} />
+                    <DataRow label="Occupation" value={athlete.family.motherOccupation || "N/A"} />
                     <DataRow
                       label="Contact"
                       value={`${athlete?.family?.motherContact ? `+1 ${formatPhoneNumber(athlete?.family?.motherContact)}` : "N/A"}`}
                     />
-                    <DataRow
-                      label="DOB"
-                      value={formatDate(athlete?.family?.motherDob) || "N/A"}
-                    />
-                    <div className="pt-2 border-t border-gray-100 space-y-3">
-                      <DataRow
-                        label="Father"
-                        value={athlete?.family?.fatherName || "N/A"}
-                      />
-                      <DataRow
-                        label="Occupation"
-                        value={athlete?.family?.fatherOccupation || "N/A"}
-                      />
+                    <DataRow label="DOB" value={formatDate(athlete?.family?.motherDob) || "N/A"} />
+                    <div className="space-y-2 border-t border-ink-900/10 pt-3">
+                      <DataRow label="Father" value={athlete?.family?.fatherName || "N/A"} />
+                      <DataRow label="Occupation" value={athlete?.family?.fatherOccupation || "N/A"} />
                       <DataRow
                         label="Contact"
                         value={`${athlete?.family?.fatherContact ? `+1 ${formatPhoneNumber(athlete?.family?.fatherContact)}` : "N/A"}`}
                       />
-                      <DataRow
-                        label="DOB"
-                        value={formatDate(athlete?.family?.fatherDob) || "N/A"}
-                      />
+                      <DataRow label="DOB" value={formatDate(athlete?.family?.fatherDob) || "N/A"} />
                     </div>
                   </div>
                 </FamilyCard>
 
-                <FamilyCard
-                  title="Siblings"
-                  icon={<FiUser className="text-green-500" />}
-                >
+                <FamilyCard title="Siblings" icon={<User className="h-4 w-4 text-emerald-600" />}>
                   <div className="space-y-3">
                     {athlete?.family?.siblings.length === 0 ? (
-                      <p className="text-gray-500 text-sm">
-                        No siblings information available
-                      </p>
+                      <p className="text-sm text-ink-500">No siblings information available</p>
                     ) : (
                       athlete?.family?.siblings?.map((sibling) => (
-                        <div
-                          key={sibling.id}
-                          className="border-b border-gray-100 pb-2"
-                        >
+                        <div key={sibling.id} className="border-b border-ink-900/10 pb-2 last:border-0">
                           <DataRow label="Name" value={sibling.name || "N/A"} />
-                          <DataRow
-                            label="Relation"
-                            value={sibling.type || "N/A"}
-                          />
-                          <DataRow
-                            label="DOB"
-                            value={formatDate(sibling.dob) || "N/A"}
-                          />
+                          <DataRow label="Relation" value={sibling.type || "N/A"} />
+                          <DataRow label="DOB" value={formatDate(sibling.dob) || "N/A"} />
                         </div>
                       ))
                     )}
                   </div>
                 </FamilyCard>
 
-                <FamilyCard
-                  title="Key Influences"
-                  icon={<FiTrendingUp className="text-blue-500" />}
-                >
-                  <p className="text-sm text-gray-700 leading-relaxed">
-                    {athlete?.family?.keyInfluences || "N/A"}
-                  </p>
+                <FamilyCard title="Key influences" icon={<TrendingUp className="h-4 w-4 text-signal" />}>
+                  <p className="text-sm leading-relaxed text-ink-700">{athlete?.family?.keyInfluences || "N/A"}</p>
                 </FamilyCard>
               </div>
             )}
 
-            {activeTab === "Overview" && (
-              <Overview athlete={athlete?.overview} />
-            )}
+            {activeTab === "Overview" && <Overview athlete={athlete?.overview} />}
 
             {activeTab === "Athlete" && <Athlete athlete={athlete?.athlete} />}
             {activeTab === "Stats" && <Stats athlete={athlete?.stats} />}
-            {activeTab === "Education" && (
-              <Education athlete={athlete?.education} />
-            )}
-            {activeTab === "Achievements" && (
-              <Achievements athlete={athlete?.achievements} />
-            )}
+            {activeTab === "Education" && <Education athlete={athlete?.education} />}
+            {activeTab === "Achievements" && <Achievements athlete={athlete?.achievements} />}
             {activeTab === "Media" && <Media athlete={athlete?.media} />}
           </div>
         </>
@@ -454,8 +329,8 @@ export default function AthleteDetails() {
             setIsDelete(false);
           }}
           onNext={handleDelete}
-          message={"Athlete will be deleted"}
-          title={"Delete Athlete"}
+          message={"This athlete will be permanently deleted."}
+          title={"Delete athlete?"}
         />
       )}
     </div>
@@ -463,51 +338,33 @@ export default function AthleteDetails() {
 }
 
 const Info = ({ label, value }) => {
-  let IconComponent;
-
-  switch (label) {
-    case "Email":
-      IconComponent = FiMail;
-      break;
-    case "Phone":
-      IconComponent = FiPhone;
-      break;
-    case "Hometown":
-      IconComponent = HiLocationMarker;
-      break;
-    case "Date of Birth":
-      IconComponent = HiCalendar;
-      break;
-    default:
-      IconComponent = null;
-  }
+  const icons = { Phone, State: MapPin, "Date of Birth": Calendar };
+  const IconComponent = icons[label];
 
   return (
-    <div className="rounded-xl p-4 bg-white bg-opacity-25 shadow-sm border-white border-2">
-      <div className="flex flex-col items-left gap-1">
-        <div className="flex items-left gap-2">
-          {IconComponent && <IconComponent className="text-gray-500" />}
-          <p className="text-xs text-gray-500">{label}</p>
-        </div>
-        <p className="font-medium text-gray-800 mt-1">{value}</p>
+    <div className="rounded-xl border border-ink-900/[0.12] bg-white/50 p-4">
+      <div className="flex items-center gap-1.5">
+        {IconComponent && <IconComponent className="h-3.5 w-3.5 text-ink-400" />}
+        <p className="text-xs text-ink-500">{label}</p>
       </div>
+      <p className="mt-1 font-medium text-ink">{value}</p>
     </div>
   );
 };
 
 const FamilyCard = ({ title, icon, children }) => (
-  <div className="bg-white bg-opacity-40 backdrop-blur-sm rounded-2xl border-2 border-white p-6 shadow-sm min-h-[250px]">
-    <div className="flex items-center gap-2 mb-6">
+  <div className="card min-h-[200px] p-5">
+    <div className="mb-4 flex items-center gap-2">
       {icon}
-      <h4 className="font-bold text-gray-800">{title}</h4>
+      <h4 className="text-sm font-semibold text-ink">{title}</h4>
     </div>
     {children}
   </div>
 );
 
 const DataRow = ({ label, value }) => (
-  <div className="flex justify-between items-start text-sm py-1">
-    <span className="text-gray-400 w-1/3">{label}:</span>
-    <span className="text-gray-800 font-medium w-2/3 text-right">{value}</span>
+  <div className="flex items-start justify-between gap-3 py-0.5 text-sm">
+    <span className="w-1/3 text-ink-500">{label}</span>
+    <span className="w-2/3 break-words text-right font-medium text-ink">{value}</span>
   </div>
 );

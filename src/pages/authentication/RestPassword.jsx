@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { useFormik } from "formik";
 import { signInSchema } from "../../schema/authentication/dummyLoginSchema";
-import { useNavigate } from "react-router";
-import { FiLoader } from "react-icons/fi";
-import { Logo } from "../../assets/export";
+import { useNavigate, NavLink } from "react-router";
+import { TextField } from "../../ui/Field";
+import Button from "../../ui/Button";
 import { ErrorToast, SuccessToast } from "../../components/global/Toaster";
 import axiosinstance from "../../axios";
 
@@ -36,55 +36,32 @@ const RestPassword = () => {
     });
 
   return (
-    <div className="relative w-full max-w-lg mx-4 rounded-2xl overflow-hidden shadow-2xl bg-black/30 backdrop-blur-md border border-white/20 p-8 md:p-10 lg:p-4">
+    <div>
+      <h2 className="text-xl font-semibold text-ink">Reset your password</h2>
+      <p className="mt-1.5 text-[13px] leading-relaxed text-ink-500">
+        Enter your email and we will send a 6 digit code to confirm it is you.
+      </p>
 
-      {/* Logo & Heading */}
-      <div className="flex flex-col items-center text-center mb-6">
-        <img
-          src={Logo}
-          alt="logo"
-          className="w-28 h-28 md:w-32 md:h-32 object-contain mb-4"
+      <form className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
+        <TextField
+          size="lg"
+          label="Email"
+          type="email"
+          name="email"
+          autoComplete="email"
+          value={values.email}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          placeholder="admin@prospectintel.com"
+          error={errors.email && touched.email ? errors.email : ""}
         />
-        <h1 className="text-2xl md:text-3xl font-extrabold text-white drop-shadow-md">
-          Reset Password
-        </h1>
-        <p className="mt-2 text-white/80 text-sm md:text-base">
-          Enter email to get password recovery link with 6 digit code
-        </p>
-      </div>
 
-      {/* Form */}
-      <form className="w-full space-y-4" onSubmit={handleSubmit}>
-        {/* Email */}
-        <div className="flex flex-col">
-          <label className="text-white text-sm md:text-base font-light mb-1">
-            Email
-          </label>
-          <input
-            type="email"
-            name="email"
-            value={values.email}
-            onChange={handleChange}
-            onBlur={handleBlur}
-            placeholder="Enter your email"
-            className={`w-full px-3 py-3 md:py-4 rounded-md text-white placeholder-white/60 bg-white/10 border 
-                          ${errors.email && touched.email ? "border-red-500" : "border-white/20"} 
-                          focus:outline-none focus:ring-2 focus:ring-[#0b89c6] text-sm md:text-base`}
-          />
-          {errors.email && touched.email && (
-            <p className="text-red-500 text-xs md:text-sm mt-1">{errors.email}</p>
-          )}
-        </div>
-
-        {/* Submit Button */}
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full flex items-center justify-center py-3 md:py-4 bg-[#0b89c6] rounded-md text-white font-semibold shadow-inner hover:bg-[#0972a0] transition-colors duration-200 disabled:opacity-70 text-sm md:text-base"
-        >
-          {loading ? <FiLoader className="animate-spin mr-2" size={20} /> : "Confirm"}
-          {loading && " Loading..."}
-        </button>
+        <Button type="submit" variant="primary" size="lg" className="w-full" loading={loading}>
+          {loading ? "Sending code" : "Send code"}
+        </Button>
+        <NavLink to="/auth/login" className="block text-center text-[13px] font-medium text-signal-700 hover:underline">
+          Back to sign in
+        </NavLink>
       </form>
     </div>
   );

@@ -1,53 +1,23 @@
-// In sidebarData.js
-import { Home, User } from "lucide-react"; // Import required icons
-import { FaBroom } from "react-icons/fa";
-import { CiLocationOn, CiSearch } from "react-icons/ci";
-import { LayoutDashboard } from "lucide-react";
-import { IoAmericanFootballOutline } from "react-icons/io5";
-import { CiUser } from "react-icons/ci";
-import { LuSchool } from "react-icons/lu";
-import { IoDocumentTextOutline } from "react-icons/io5";
-import { IoMdNotificationsOutline } from "react-icons/io";
+import {
+  LayoutDashboard,
+  Users,
+  Trophy,
+  BellRing,
+  MapPin,
+  BarChart3,
+  GraduationCap,
+  MessageSquareText,
+} from "lucide-react";
 
+// Navigation for the admin sidebar. `link` values are the real routes: do not rename.
+// `icon` is a component (rendered by the sidebar), not an element.
 export const sidebarData = [
-  {
-    title: "Dashboard",
-    icon: <LayoutDashboard className="w-[18px] h-[18px]" />, // Add icon here
-    link: "dashboard",
-  },
-  {
-    title: "User Management",
-    icon: <CiUser className="w-[18px] h-[18px]" />, // Add icon here
-    link: "/app/users",
-  },
-  {
-    title: "Athlete Management",
-    icon: <IoAmericanFootballOutline className="w-[18px] h-[18px]" />, // Add icon here
-    link: "/app/athletes",
-  },
-  {
-    title: "Push Notifications",
-    icon: <IoMdNotificationsOutline className="w-[18px] h-[18px]" />, // Add icon here
-    link: "/app/notifications",
-  },
-  {
-    title: "Login Location",
-    icon: <CiLocationOn className="w-[18px] h-[18px]" />, // Add icon here
-    link: "/app/location",
-  },
-  {
-    title: "Filter Analytics",
-    icon: <CiSearch className="w-[18px] h-[18px]" />, // Add icon here
-    link: "/app/analytic",
-  },
-  {
-    title: "School Management",
-    icon: <LuSchool className="w-[18px] h-[18px]" />, // Add icon here
-    link: "/app/school-management",
-  },
-  {
-    title: "Contact Form",
-    icon: <IoDocumentTextOutline className="w-[18px] h-[18px]" />, // Add icon here
-    link: "/app/contact-form",
-  },
+  { title: "Dashboard", icon: LayoutDashboard, link: "dashboard" },
+  { title: "User Management", icon: Users, link: "/app/users" },
+  { title: "Athlete Management", icon: Trophy, link: "/app/athletes" },
+  { title: "Push Notifications", icon: BellRing, link: "/app/notifications" },
+  { title: "Login Location", icon: MapPin, link: "/app/location" },
+  { title: "Filter Analytics", icon: BarChart3, link: "/app/analytic" },
+  { title: "School Management", icon: GraduationCap, link: "/app/school-management" },
+  { title: "Contact Form", icon: MessageSquareText, link: "/app/contact-form" },
 ];

@@ -1,12 +1,9 @@
-import React from "react";
 import { useState } from "react";
-
-import { FiUserPlus, FiEye } from "react-icons/fi";
+import { UserPlus, Trophy, BellRing, Eye, ChevronRight, Inbox } from "lucide-react";
+import { useNavigate } from "react-router";
 import Header from "../../../components/dashboard/Header";
 import State from "../../../components/dashboard/State";
-import { athlete, Emptyimg } from "../../../assets/export";
-import { IoAmericanFootballOutline } from "react-icons/io5";
-import { BiSolidNotification } from "react-icons/bi";
+import { Emptyimg, prospectLogo } from "../../../assets/export";
 import AddUserModal from "../../../components/app/User/AddUserModal";
 import CreatePushNotificationModal from "../../../components/app/Notification/CreatePushNotificationModal";
 import AddAthleteModal from "../../../components/athlete/AddAthleteModal";
@@ -19,12 +16,41 @@ import {
   getMostViewAthlete,
   getUsers,
 } from "../../../lib/query/queryFn";
-import TableSkeleton from "../../../components/global/TableSkeleton";
+import TableSkeleton, { ListSkeleton } from "../../../components/global/TableSkeleton";
 import Pagination from "../../../components/global/Pagination";
 import SuccessModal from "../../../components/global/SuccessModal";
+import Section from "../../../ui/Section";
+import Badge from "../../../ui/Badge";
+import Avatar from "../../../ui/Avatar";
+import Button from "../../../ui/Button";
+import Segmented from "../../../ui/Segmented";
+import EmptyState from "../../../ui/EmptyState";
+import { TABLE, THEAD, TH, TR, TD } from "../../../ui/table";
+
+/** Branching connector: athlete -> app logo -> requesting user. */
+function RequestLink() {
+  const left = "M0 4 H12 C20 4 20 12 28 12 H48 M0 20 H12 C20 20 20 12 28 12";
+  const right = "M0 12 H20 C28 12 28 4 36 4 H48 M20 12 C28 12 28 20 36 20 H48";
+  return (
+    <div className="hidden shrink-0 items-center px-3 sm:flex" aria-hidden="true">
+      <svg viewBox="0 0 48 24" className="h-6 w-12 shrink-0 text-signal" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <path d={left} />
+        <circle cx="28" cy="12" r="2" fill="currentColor" stroke="none" />
+      </svg>
+      <span className="mx-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white bg-white shadow-card ring-2 ring-signal/20">
+        <img src={prospectLogo} alt="" className="h-5 w-5 object-contain" />
+      </span>
+      <svg viewBox="0 0 48 24" className="h-6 w-12 shrink-0 text-signal" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <path d={right} />
+        <circle cx="20" cy="12" r="2" fill="currentColor" stroke="none" />
+      </svg>
+    </div>
+  );
+}
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [active, setActive] = useState("All");
   const [popularactive, setpopularActive] = useState("7d");
   const [isSuccess, setIsSuccess] = useState(false);
@@ -46,11 +72,13 @@ export default function Dashboard() {
   const debouncedSearch = useDebounce(search, 500);
   const [successType, setSuccessType] = useState("");
 
-  const statusStyles = {
-    pending: "bg-orange-100 text-orange-600",
-    declined: "bg-red-100 text-red-600",
-    updated: "bg-green-100 text-green-600",
+  const statusTones = {
+    pending: "warn",
+    declined: "danger",
+    updated: "success",
   };
+  const dateInput =
+    "h-9 rounded-lg border border-ink-900/[0.12] bg-white/70 px-2.5 text-[13px] text-ink shadow-card focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20";
   const filters = ["All", "Pending", "Contacted"];
   const popularfilters = ["7d", "1m", "3m", "6m", "1y"];
 
@@ -126,7 +154,7 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="w-full space-y-3 ">
+    <div className="w-full space-y-5">
       <Header
         user={user}
         setStatsFilter={setStatsFilter}
@@ -135,203 +163,185 @@ export default function Dashboard() {
 
       <State adminState={data} loading={isLoading} statsFilter={statsFilter} />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full">
-        <div className="">
-          <div className="bg-[#FFFFFF4D] border-2 border-white rounded-xl p-5 shadow-sm h-[160px]">
-            <div className="flex items-center">
-              <div className="border-8 border-l h-[28px] border-[#0085CA] mr-2 rounded-sm"></div>
-
-              <h3 className="font-bold text-[20px] text-gray-800 pt-1">
-                Quick Actions
-              </h3>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-8">
-              <button
-                onClick={() => setIsAddAthleteModalOpen(true)}
-                className="cursor-pointer flex items-center gap-2 p-3 border-2 border-white rounded-lg hover:bg-gray-50 text-sm font-bold"
-              >
-                <IoAmericanFootballOutline className="text-[#0085CA]" /> Add New
-                Athlete
-              </button>
-              <button
-                onClick={() => setIsAddUserModalOpen(true)}
-                className="flex items-center gap-2 p-3 border-2 border-white rounded-lg hover:bg-gray-50 text-sm  font-bold"
-              >
-                <FiUserPlus className="text-[#0085CA]" /> Add New User
-              </button>
-              <button
-                onClick={() => setRequestSendModal(true)}
-                className="flex items-center gap-2 p-3 border-2 border-white rounded-lg hover:bg-gray-50 text-sm font-bold"
-              >
-                <BiSolidNotification className="text-[#0085CA]" /> Send
-                Notification
-              </button>
-            </div>
-          </div>
-
-          <div className="bg-[#FFFFFF4D] border-2 border-white rounded-xl p-5 shadow-sm h-auto mt-4">
-            <div className="flex justify-between items-center mb-4">
-              <div className="flex items-center">
-                <div className="border-8 border-l h-[28px] border-[#0085CA] mr-2 rounded-sm"></div>
-
-                <h3 className="font-bold text-[20px] text-gray-800 pt-1">
-                  Most Viewed Athletes
-                </h3>
-              </div>
-              <div className="text-gray-500 bg-[#EAEEF8] rounded-[8px] text-[14px]">
-                {popularfilters.map((item) => (
-                  <button
-                    key={item}
-                    onClick={() => setpopularActive(item)}
-                    className={
-                      popularactive === item
-                        ? "px-3 py-2 rounded-lg border border-blue-400 text-blue-500 bg-white"
-                        : "px-3 py-1 rounded-lg text-black "
-                    }
-                  >
-                    {item}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="h-[700px] flex flex-col">
-              <div className="flex-1 overflow-y-auto">
-                {athleteMostViewLoading ? (
-                  <TableSkeleton />
-                ) : athleteMostViewData?.data?.length === 0 ? (
-                  <div className="p-4 text-center text-gray-500">
-                    No Most Viewed Athletes Found
-                  </div>
-                ) : (
-                  athleteMostViewData?.data?.map((item, index) => (
-                    <div
-                      key={index}
-                      className="flex justify-between items-center py-3 border-b last:border-none px-4"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="font-[700]">
-                          {getOrdinal(index + 1)}
-                        </div>
-                        <div className="flex items-center gap-3 max-w-full">
-                          <img
-                            src={item?.image || Emptyimg}
-                            className="w-8 h-8 rounded-full"
-                            alt=""
-                          />
-                          <p className="text-sm font-medium break-all">
-                            {item?.name}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="text-xs px-3 py-1 bg-white text-green-600 rounded-lg">
-                        💹 {item?.totalViews || 0} Views
-                      </span>
-                    </div>
-                  ))
-                )}
-              </div>
-
-              {/* <div className="flex justify-end p-4 border-t">
-                <Pagination
-                  pagination={athleteMostViewData?.pagination || { currentPage: 1, totalPages: 1 }}
-                  onPageChange={handleMostViewPageChange}
-                />
-              </div> */}
-            </div>
-          </div>
+      <Section title="Quick actions" description="Common tasks, one click away.">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <button
+            type="button"
+            onClick={() => setIsAddAthleteModalOpen(true)}
+            className="flex items-center gap-3 rounded-lg border border-ink-900/[0.12] bg-white/60 p-3 text-left text-[13px] font-medium text-ink shadow-card transition-colors hover:bg-white"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-signal/10 text-signal-700"><Trophy className="h-[18px] w-[18px]" /></span>
+            Add new athlete
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsAddUserModalOpen(true)}
+            className="flex items-center gap-3 rounded-lg border border-ink-900/[0.12] bg-white/60 p-3 text-left text-[13px] font-medium text-ink shadow-card transition-colors hover:bg-white"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-signal/10 text-signal-700"><UserPlus className="h-[18px] w-[18px]" /></span>
+            Add new user
+          </button>
+          <button
+            type="button"
+            onClick={() => setRequestSendModal(true)}
+            className="flex items-center gap-3 rounded-lg border border-ink-900/[0.12] bg-white/60 p-3 text-left text-[13px] font-medium text-ink shadow-card transition-colors hover:bg-white"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-signal/10 text-signal-700"><BellRing className="h-[18px] w-[18px]" /></span>
+            Send notification
+          </button>
         </div>
+      </Section>
 
-        <div className="bg-[#FFFFFF4D] h-[972px] flex flex-col border-2 border-white rounded-xl p-5 shadow-sm w-full">
-          <div className="flex justify-between items-center mb-4">
-            <div className="flex items-center">
-              <div className="border-8 border-l h-[28px] border-[#0085CA] mr-2 rounded-sm"></div>
-              <h3 className="font-bold text-[20px] text-gray-800 pt-1">
-                Athletes Requests
-              </h3>
-            </div>
-
-            <div className="flex gap-2 text-xs text-gray-500 bg-[#EAEEF8] rounded-lg">
-              {filters.map((item) => (
-                <button
-                  key={item}
-                  onClick={() => setActive(item)}
-                  className={
-                    active === item
-                      ? "px-3 py-2 rounded-lg border border-blue-400 text-blue-500 bg-white"
-                      : "px-3 py-1 rounded-lg text-black "
-                  }
+      <div className="grid grid-cols-1 items-stretch gap-5 xl:grid-cols-[5fr_7fr]">
+        <Section
+          title="Most viewed athletes"
+          flush
+          className="flex flex-col"
+          bodyClassName="flex-1"
+          actions={
+            <Segmented
+              label="Time range"
+              value={popularactive}
+              onChange={setpopularActive}
+              options={popularfilters.map((f) => ({ value: f, label: f }))}
+            />
+          }
+        >
+          <div className="relative h-[560px] xl:h-full xl:min-h-[560px]">
+           <div className="absolute inset-0 overflow-y-auto">
+            {athleteMostViewLoading ? (
+              <ListSkeleton />
+            ) : athleteMostViewData?.data?.length === 0 ? (
+              <EmptyState icon={Eye} title="No viewed athletes yet">
+                Athletes will appear here once users start opening profiles.
+              </EmptyState>
+            ) : (
+              athleteMostViewData?.data?.map((item, index) => {
+                const athleteId = item?.athleteId || item?._id || item?.id;
+                const openAthlete = () => {
+                  if (athleteId) navigate(`/app/athlete-details/${athleteId}`);
+                };
+                return (
+                <div
+                  key={index}
+                  role="link"
+                  tabIndex={0}
+                  aria-label={`View ${item?.name || "athlete"} details`}
+                  onClick={openAthlete}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      openAthlete();
+                    }
+                  }}
+                  className="group flex cursor-pointer items-center justify-between gap-3 border-b border-ink-900/[0.07] px-5 py-3 transition-colors last:border-none hover:bg-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal/50"
                 >
-                  {item}
-                </button>
-              ))}
-            </div>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="w-8 shrink-0 text-[13px] font-semibold tabular-nums text-ink-500">
+                      {getOrdinal(index + 1)}
+                    </span>
+                    <Avatar src={item?.image || Emptyimg} name={item?.name} size="sm" />
+                    <p className="min-w-0 truncate text-[13px] font-medium text-ink">{item?.name}</p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <Badge tone="success" dot={false}>
+                      {item?.totalViews || 0} views
+                    </Badge>
+                    <ChevronRight className="h-4 w-4 text-ink-400 transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
+                  </div>
+                </div>
+                );
+              })
+            )}
+           </div>
           </div>
+        </Section>
 
-          <div className="flex-1 overflow-y-auto">
+        <Section
+          title="Athlete requests"
+          flush
+          actions={
+            <Segmented
+              label="Request status"
+              value={active}
+              onChange={setActive}
+              options={filters.map((f) => ({ value: f, label: f }))}
+            />
+          }
+        >
+          <div className="h-[560px] overflow-y-auto">
             {athleteLoading ? (
-              <TableSkeleton />
+              <ListSkeleton />
             ) : athleteData?.data?.length === 0 ? (
-              <div className="text-center p-10">No Athletes Requests Found</div>
+              <EmptyState icon={Inbox} title="No athlete requests">Requests from users will show up here.</EmptyState>
             ) : (
               athleteData?.data?.map((item, index) => {
                 const statusKey = item?.status?.toLowerCase();
+                const athleteId = item?.athlete?._id || item?.athlete?.id;
+                const openRequests = () => {
+                  if (!athleteId) return;
+                  navigate(`/app/athlete-interests/${athleteId}`, {
+                    state: {
+                      athlete: {
+                        _id: athleteId,
+                        basicInfo: {
+                          name: item?.athlete?.name,
+                          image: item?.athlete?.image,
+                          status: item?.athlete?.status,
+                        },
+                        intrestStats: item?.athlete?.intrestStats,
+                      },
+                    },
+                  });
+                };
 
                 return (
                   <div
                     key={index}
-                    className="flex items-center justify-between py-4 border-b last:border-none px-4"
+                    role="link"
+                    tabIndex={0}
+                    aria-label={`View requests for ${item?.athlete?.name || "athlete"}`}
+                    onClick={openRequests}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        openRequests();
+                      }
+                    }}
+                    className="group flex cursor-pointer flex-col gap-3 border-b border-ink-900/[0.07] px-5 py-4 transition-colors last:border-none hover:bg-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal/50 sm:flex-row sm:items-center sm:gap-2"
                   >
-                    <div className="flex items-center gap-3 w-[30%]">
-                      <img
-                        src={item?.athlete?.image || Emptyimg}
-                        className="w-9 h-9 rounded-full "
-                        alt="athlete_img"
-                      />
-                      <div>
-                        <p className="text-sm font-medium text-gray-800">
+                    <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden">
+                      <Avatar src={item?.athlete?.image || Emptyimg} name={item?.athlete?.name} size="lg" />
+                      <div className="min-w-0">
+                        <p className="line-clamp-2 break-all text-[13px] font-semibold leading-snug text-ink">
                           {item?.athlete?.name}
                         </p>
-                        <p className="text-xs text-gray-400">Athlete</p>
+                        <p className="text-xs text-ink-400">Athlete</p>
                       </div>
                     </div>
 
-                    <div className="flex items-center text-gray-400 justify-center">
-                      <div className="w-auto h-auto">
-                        <img
-                          src={athlete}
-                          alt="Icon"
-                          className="w-[115px] h-[30px]"
-                        />
+                    <RequestLink />
+
+                    <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden">
+                      <Avatar src={item?.user?.profilePicture} name={item?.user?.name} size="md" />
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-ink-400">Requested by</p>
+                        <p className="truncate text-[13px] font-semibold text-ink">{item?.user?.name}</p>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 w-[30%]">
-                      <img
-                        src={item?.user?.profilePicture}
-                        className="w-7 h-7 rounded-full"
-                        alt=""
-                      />
-                      <p className="text-xs text-gray-500">
-                        Requested By <br />
-                        <span className="text-gray-700 font-medium break-all ">
-                          {item?.user?.name}
-                        </span>
-                      </p>
+                    <div className="flex shrink-0 items-center gap-2 sm:pl-2">
+                      <Badge tone={statusTones[statusKey] || "neutral"}>
+                        {item?.status ? item.status.charAt(0).toUpperCase() + item.status.slice(1).toLowerCase() : "Unknown"}
+                      </Badge>
+                      <ChevronRight className="h-4 w-4 text-ink-400 transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
                     </div>
-
-                    <span
-                      className={`text-xs w-[90px] mx-3  text-center px-3 py-3 rounded-lg font-medium ${
-                        statusStyles[statusKey] || "bg-gray-100 text-gray-600"
-                      }`}
-                    >
-                      {item?.status?.toUpperCase()}
-                    </span>
                   </div>
                 );
               })
             )}
           </div>
-          <div className="flex justify-end mt-4">
+          <div className="border-t border-ink-900/10 px-4 pb-3">
             <Pagination
               pagination={
                 athleteData?.pagination || { currentPage: 1, totalPages: 1 }
@@ -339,131 +349,111 @@ export default function Dashboard() {
               onPageChange={handlePageChange}
             />
           </div>
-        </div>
+        </Section>
       </div>
-      <div className="bg-[#FFFFFF4D] border-2 border-white rounded-xl p-5 shadow-sm w-full mt-6">
-        <div className="flex justify-between items-center mb-4">
-          <div className="flex items-center">
-            <div className="border-8 border-l h-[28px] border-[#0085CA] mr-2 rounded-sm"></div>
 
-            <h3 className="font-bold text-[20px] text-gray-800 ">
-              Added Users
-            </h3>
+      <Section
+        title="Added users"
+        flush
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-1.5 text-[13px] text-ink-500">
+              Start
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className={dateInput}
+              />
+            </label>
+            <label className="flex items-center gap-1.5 text-[13px] text-ink-500">
+              End
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className={dateInput}
+              />
+            </label>
+            <Button
+              variant="primary"
+              onClick={() => {
+                setAppliedStartDate(startDate);
+                setAppliedEndDate(endDate);
+                setPage(1);
+              }}
+            >
+              Apply
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setStartDate("");
+                setEndDate("");
+                setAppliedStartDate("");
+                setAppliedEndDate("");
+                setPage(1);
+                userRefetch();
+              }}
+            >
+              Clear
+            </Button>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              aria-label="User status"
+              className={dateInput}
+            >
+              <option value="All">All</option>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
           </div>
-          <div className="flex gap-3 text-xs items-center">
-            <div className="flex gap-3 items-center">
-              <div className="flex gap-2 items-center">
-                <label className="text-gray-500 text-sm">Start:</label>
-                <input
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="px-2 py-1 border rounded-md text-sm"
-                />
-                <label className="text-gray-500 text-sm">End:</label>
-                <input
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="px-2 py-1 border rounded-md text-sm"
-                />
-              </div>
-              <button
-                onClick={() => {
-                  setAppliedStartDate(startDate);
-                  setAppliedEndDate(endDate);
-                  setPage(1);
-                }}
-                className="px-3 py-2 bg-blue-500 text-white rounded-md text-sm hover:bg-blue-600"
-              >
-                Apply
-              </button>
-              <button
-                onClick={() => {
-                  setStartDate("");
-                  setEndDate("");
-                  setAppliedStartDate("");
-                  setAppliedEndDate("");
-                  setPage(1);
-                  userRefetch();
-                }}
-                className="px-3 py-2 bg-red-500 text-white rounded-md text-sm hover:bg-red-600"
-              >
-                Clear
-              </button>
-            </div>
-
-            <div>
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-3 py-2 border rounded-md text-gray-500 text-sm"
-              >
-                <option value="All">All</option>
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div className="overflow-x-auto border rounded-xl mt-4">
-          <h1 className="p-4 pb-0 font-bold">All Users</h1>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-black border-b">
-                <th className="px-5 py-3">User</th>
-                <th className="px-5 py-3">Email</th>
-                <th className="px-5 py-3">Password</th>
-                <th className="px-5 py-3">Subscription</th>
-                <th className="px-5 py-3">Status</th>
+        }
+      >
+        <div className="overflow-x-auto">
+          <table className={TABLE}>
+            <thead className={THEAD}>
+              <tr>
+                <th className={TH}>User</th>
+                <th className={TH}>Email</th>
+                <th className={TH}>Password</th>
+                <th className={TH}>Subscription</th>
+                <th className={TH}>Status</th>
               </tr>
             </thead>
 
             <tbody>
               {userLoading ? (
-                <TableSkeleton />
+                <TableSkeleton columns={5} />
               ) : userData?.data?.length === 0 ? (
                 <tr>
-                  <td colSpan="6" className=" py-4 text-center text-gray-500">
-                    No users found
+                  <td colSpan="5">
+                    <EmptyState title="No users found">Try a different date range or status.</EmptyState>
                   </td>
                 </tr>
               ) : (
                 userData?.data?.map((user, index) => (
-                  <tr key={index} className="border-b last:border-none">
-                    <td className="px-5 py-4 flex items-center gap-3">
-                      <img
-                        src={user?.profilePicture}
-                        className="w-9 h-9 rounded-full "
-                        alt=""
-                      />
-                      <span className="font-medium text-gray-800">
-                        {user.name}
-                      </span>
-                    </td>
-
-                    <td>{user.email}</td>
-
-                    <td>
-                      <div className="flex items-center gap-2 mx-3">
-                        <span className="text-gray-800">{"********"}</span>
-                        {/* <FiEye className="cursor-pointer hover:text-gray-700" /> */}
+                  <tr key={index} className={TR}>
+                    <td className={TD}>
+                      <div className="flex items-center gap-3">
+                        <Avatar src={user?.profilePicture} name={user?.name} size="sm" />
+                        <span className="font-medium text-ink">{user.name}</span>
                       </div>
                     </td>
 
-                    <td className="px-6">{user.subscriptionPlan}</td>
+                    <td className={TD}>{user.email}</td>
 
-                    <td>
-                      <span
-                        className={`px-3 py-1 text-xs rounded-md font-medium ${
-                          user.isActive
-                            ? "bg-white text-green-600"
-                            : "bg-white text-orange-600"
-                        }`}
-                      >
-                        ● {user.isActive ? "Active" : "Archived"}
-                      </span>
+                    <td className={TD}>
+                      <span className="tracking-widest text-ink-400">{"********"}</span>
+                    </td>
+
+                    <td className={TD}>{user.subscriptionPlan}</td>
+
+                    <td className={TD}>
+                      <Badge tone={user.isActive ? "success" : "warn"}>
+                        {user.isActive ? "Active" : "Archived"}
+                      </Badge>
                     </td>
                   </tr>
                 ))
@@ -471,11 +461,13 @@ export default function Dashboard() {
             </tbody>
           </table>
         </div>
-        <Pagination
-          pagination={userData?.pagination || { currentPage: 1, totalPages: 1 }}
-          onPageChange={handleUserPageChange}
-        />
-      </div>
+        <div className="border-t border-ink-900/10 px-4 pb-3">
+          <Pagination
+            pagination={userData?.pagination || { currentPage: 1, totalPages: 1 }}
+            onPageChange={handleUserPageChange}
+          />
+        </div>
+      </Section>
       {isAddUserModalOpen && (
         <AddUserModal
           setIsAddUserModalOpen={setIsAddUserModalOpen}

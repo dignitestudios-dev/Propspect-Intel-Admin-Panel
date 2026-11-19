@@ -1,82 +1,40 @@
-import React from "react";
+import { Users, UserCheck, UserX, Trophy, Archive } from "lucide-react";
 import StatsSkeleton from "../global/StatsSkeleton";
-export default function state({ adminState, loading, statsFilter }) {
-  console.log(adminState, "adminState")
+
+const RANGE = { "7d": "7 days", "1m": "month", "3m": "3 months", "6m": "6 months", "1y": "year" };
+
+export default function State({ adminState, loading, statsFilter }) {
   const metrics = [
-    {
-      title: "Registered Users",
-      value: adminState?.registeredUsers,
-      change: "+12%",
-      isPositive: true,
-      period: `from last ${statsFilter}`,
-    },
-    {
-      title: "Active Users",
-      value: adminState?.activeUsers,
-      change: "+5.2%",
-      isPositive: true,
-      period: `from last ${statsFilter}`,
-    },
-    {
-      title: "Inactive Users",
-      value: adminState?.inactiveUsers,
-      change: "-2.1%",
-      isPositive: false,
-      period: `from last ${statsFilter}`,
-    },
-    {
-      title: "Athletes Added",
-      value: adminState?.athletesAdded,
-      change: "+12%",
-      isPositive: true,
-      period: `from last ${statsFilter}`,
-    },
-    {
-      title: "Archived Athletes",
-      value: adminState?.archivedAthletes,
-      change: "0.0%",
-      isPositive: null,
-      period: `from last ${statsFilter}`,
-    },
+    { title: "Registered users", value: adminState?.registeredUsers, icon: Users },
+    { title: "Active users", value: adminState?.activeUsers, icon: UserCheck },
+    { title: "Inactive users", value: adminState?.inactiveUsers, icon: UserX },
+    { title: "Athletes added", value: adminState?.athletesAdded, icon: Trophy },
+    { title: "Archived athletes", value: adminState?.archivedAthletes, icon: Archive },
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 rounded-xl  gap-[1px] bg-white">
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
       {loading ? (
-        <StatsSkeleton />) :
-
-        metrics.map((metric, index) => (
-          <div
-            key={index}
-            className={`p-5   bg-[linear-gradient(150deg,rgba(242,244,249,1)_30%,rgba(249,252,255,1)_100%)] border  border-[#FFFFFF] 
-        ${index === 0 ? "rounded-l-xl" : ""} 
-        ${index === metrics.length - 1 ? "rounded-r-xl" : ""} 
-      `}
-          >
-            <div className="flex justify-between items-start">
-              <div>
-                <p className=" text-[#131212]">{metric.title}</p>
-                <p className="text-2xl font-bold mt-1">{metric.value}</p>
+        <StatsSkeleton />
+      ) : (
+        metrics.map((metric) => {
+          const Icon = metric.icon;
+          return (
+            <div key={metric.title} className="card p-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[13px] text-ink-500">{metric.title}</p>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-signal/10 text-signal-700">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
               </div>
-
-              {/* {metric.isPositive !== null && (
-          <span
-            className={`text-xs px-2 py-1 rounded-full ${
-              metric.isPositive
-                ? "bg-green-100 text-green-800"
-                : "bg-red-100 text-red-800"
-            }`}
-          >
-            {metric.change}
-          </span>
-        )} */}
+              <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">{metric.value ?? 0}</p>
+              <p className="mt-1 text-xs text-ink-400">
+                Last {RANGE[statsFilter] || statsFilter}
+              </p>
             </div>
-
-            <p className="text-[14px] font-extralight text-[#131212] mt-2">
-              {metric.period}
-            </p>
-          </div>
-        ))}
+          );
+        })
+      )}
     </div>
   );
 }

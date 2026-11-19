@@ -1,8 +1,7 @@
 import { useState, useRef, useEffect } from "react";
-import { Logo } from "../../assets/export";
-import { FiLoader } from "react-icons/fi";
+import Button from "../../ui/Button";
 import CountDown from "../../components/global/CountDown";
-import { useNavigate } from "react-router";
+import { useNavigate, NavLink } from "react-router";
 import { ErrorToast, SuccessToast } from "../../components/global/Toaster";
 import axiosinstance from "../../axios";
 import Cookies from 'js-cookie'
@@ -45,7 +44,7 @@ const OTPVerification = () => {
 
   const handlePaste = (e) => {
     const pastedData = e.clipboardData.getData("Text");
-    if (/^\d{4}$/.test(pastedData)) {
+    if (/^\d{6}$/.test(pastedData)) {
       setOtp(pastedData.split(""));
     }
     e.preventDefault();
@@ -101,62 +100,58 @@ const OTPVerification = () => {
   };
 
   return (
+    <div className="relative">
+      <h2 className="text-xl font-semibold text-ink">Enter the code</h2>
+      <p className="mt-1.5 text-[13px] leading-relaxed text-ink-500">
+        We sent a 6 digit code to <span className="font-medium text-ink">{email || "your email"}</span>.
+      </p>
 
-    <div className="relative w-full max-w-lg mx-4 rounded-2xl overflow-hidden shadow-2xl bg-black/30 backdrop-blur-md border border-white/20 p-8 md:p-10 lg:p-12">
-
-      <div className="flex flex-col items-center text-center mb-4">
-        <img src={Logo} alt="logo" className="w-28 h-28 md:w-32 md:h-32 object-contain mb-4" />
-        <p className="mt-2 text-white/80 text-sm md:text-base">
-          Enter the 6 digit code sent to {email || "N/A"}
-        </p>
-      </div>
-
-
-      <div className="w-full flex justify-center items-center gap-4">
+      <div className="mt-6 flex items-center justify-between gap-2" role="group" aria-label="6 digit code">
         {otp.map((_, index) => (
           <input
             key={index}
             type="text"
+            inputMode="numeric"
+            autoComplete={index === 0 ? "one-time-code" : "off"}
+            autoFocus={index === 0}
             maxLength="1"
             value={otp[index]}
             onChange={(e) => handleChange(e, index)}
             onKeyDown={(e) => handleKeyDown(e, index)}
             onPaste={handlePaste}
             ref={(el) => (inputs.current[index] = el)}
-            placeholder="_"
-            className={`w-14 md:w-16 h-14 md:h-16 rounded-lg bg-gradient-to-b from-black/40 to-black/30 outline-none text-center border border-[#FFFFFF33] text-white text-lg md:text-xl font-medium ${loading ? "opacity-50" : ""
-              }`}
+            aria-label={`Digit ${index + 1}`}
+            className={`h-12 w-full min-w-0 rounded-lg border bg-white/70 text-center text-lg font-semibold text-ink shadow-card transition-colors focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20 disabled:opacity-50 ${otp[index] ? "border-signal/50" : "border-ink-900/[0.12]"}`}
             disabled={loading}
           />
         ))}
       </div>
-      <div className="flex justify-center mt-6">
+
+      <div className="mt-6 text-center">
         {isActive ? (
-          <CountDown
-            isActive={isActive}
-            setIsActive={setIsActive}
-            seconds={seconds}
-            setSeconds={setSeconds}
-          />
+          <p className="text-[13px] text-ink-500">
+            Resend code in{" "}
+            <span className="font-semibold tabular-nums text-ink">
+              <CountDown isActive={isActive} setIsActive={setIsActive} seconds={seconds} setSeconds={setSeconds} />
+            </span>
+          </p>
         ) : (
-          <button
-            type="button"
-            onClick={resendOtp}
-            className="w-full flex items-center justify-center px-4 py-2 bg-[#0b89c6] text-white rounded-md font-medium hover:bg-[#0972a0] transition-colors duration-200"
-          >
-            {resendLoading && <FiLoader className="animate-spin mr-2" size={20} />}
-            {resendLoading ? "Resending..." : "Resend Code"}
-          </button>
+          <Button type="button" variant="secondary" size="lg" className="w-full" onClick={resendOtp} loading={resendLoading}>
+            {resendLoading ? "Resending" : "Resend code"}
+          </Button>
         )}
       </div>
 
+      <NavLink to="/auth/login" className="mt-4 block text-center text-[13px] font-medium text-signal-700 hover:underline">
+        Back to sign in
+      </NavLink>
+
       {loading && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-2xl">
-          <FiLoader className="animate-spin text-white text-2xl" />
+        <div className="absolute inset-0 -m-3 flex items-center justify-center rounded-xl bg-white/70 backdrop-blur-[2px]" role="status" aria-label="Verifying">
+          <span className="h-6 w-6 animate-spin rounded-full border-2 border-signal border-t-transparent" />
         </div>
       )}
     </div>
-
   );
 };
 

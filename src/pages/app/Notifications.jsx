@@ -1,7 +1,14 @@
 import { useState, useEffect } from "react";
-import { FiSearch, FiPlus } from "react-icons/fi";
-import { BiSolidNotification } from "react-icons/bi";
-import { bin } from "../../assets/export";
+import { Search, Plus, Trash2, Bell, Eye } from "lucide-react";
+import Dialog from "../../ui/Dialog";
+import Avatar from "../../ui/Avatar";
+import { formatDate } from "../../lib/helpers";
+import Section, { PageHeader } from "../../ui/Section";
+import Badge from "../../ui/Badge";
+import Button from "../../ui/Button";
+import EmptyState from "../../ui/EmptyState";
+import Segmented from "../../ui/Segmented";
+import { TABLE, THEAD, TH, TR, TD } from "../../ui/table";
 import CreatePushNotificationModal from "../../components/app/Notification/CreatePushNotificationModal";
 import DeleteModal from "../../components/global/DeleteModal";
 import SuccessModal from "../../components/global/SuccessModal";
@@ -21,6 +28,7 @@ export default function Notifications() {
   const [isSuccess, setIsSuccess] = useState(false);
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState(null);
+  const [viewItem, setViewItem] = useState(null);
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebounce(search, 500);
   const { data, isLoading, refetch } = useQuery({
@@ -59,136 +67,126 @@ export default function Notifications() {
     }
   };
   return (
-    <div className="w-full min-h-screen  p-4 font-sans">
-      {/* Header Section */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <div>
-            <div className="flex items-center gap-2 text-sm text-gray-400">
-              <BiSolidNotification className="text-2xl text-black" />
-              <span className="text-xl font-semibold text-gray-900 mt-1">
-                Push Notifications
-              </span>
-            </div>
+    <div className="w-full space-y-5">
+      <PageHeader
+        title="Push notifications"
+        description="Send and manage push notifications to your users."
+        actions={
+          <Button variant="primary" onClick={() => setRequestSendModal(true)}>
+            <Plus className="h-4 w-4" />
+            New notification
+          </Button>
+        }
+      />
 
-            {/* <h1 className="text-xl font-semibold text-gray-900 mt-1">
-                     Athlete Management
-                   </h1> */}
-
-            <p className="text-sm px-9 text-gray-500">
-              Manage your push notifications to users
-            </p>
-          </div>
-        </div>
-        <button
-          onClick={() => setRequestSendModal(true)}
-          className="mt-4 sm:mt-0 flex items-center gap-2 px-5 py-2.5 bg-[#0085CA] text-white rounded-lg font-semibold hover:bg-[#0087cad4] transition-colors shadow-sm"
-        >
-          <FiPlus strokeWidth={3} />
-          <span>New Notification</span>
-        </button>
-      </div>
-
-      {/* Main Card Container */}
-      <div className=" border border-gray-200 rounded-2xl p-6 shadow-sm">
-        {/* Controls: Tabs and Search */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-          <div className="flex bg-[#eaeaf8] p-1 rounded-xl w-fit ">
-            {["All", "Specific Users"].map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`px-8 py-2 text-sm font-medium rounded-lg transition-all min-w-[200px] ${
-                  activeTab === tab
-                    ? "bg-white text-[#1A202C] shadow-sm"
-                    : "text-gray-500 hover:text-gray-700"
-                }`}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
-
-          <div className="relative w-full md:w-96">
-            <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 size-5" />
+      <Section title="Sent notifications" flush>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-900/10 px-4 py-3">
+          <Segmented
+            label="Audience"
+            value={activeTab}
+            onChange={setActiveTab}
+            options={[
+              { value: "All", label: "All" },
+              { value: "Specific Users", label: "Specific users" },
+            ]}
+          />
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
             <input
-              type="text"
-              placeholder="Search"
+              type="search"
+              placeholder="Search notifications"
+              aria-label="Search notifications"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-12 pr-4 py-2.5 bg-white border border-transparent rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm placeholder-gray-400"
+              className="h-8 w-56 rounded-lg border border-ink-900/[0.12] bg-white/70 pl-9 pr-3 text-[13px] text-ink shadow-card placeholder:text-ink-400 focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20"
             />
           </div>
         </div>
 
-        {/* Table Container */}
-        <div className="overflow-x-auto border border-gray-200 rounded-xl">
-          <div className="grid grid-cols-4 gap-4 px-6 py-4 bg-white bg-opacity-30 border-b border-gray-200">
-            <div className="font-semibold text-sm">Notification Title</div>
-            <div className="font-semibold text-sm">Description</div>
-
-            <div className="font-semibold text-sm text-center">
-              {activeTab === "All" ? "User Type" : "Specific"}
-            </div>
-            {/* <div className="font-semibold text-sm text-center">
-              <div className="flex items-center justify-center gap-1 cursor-pointer">
-                Status <HiOutlineSelector />
-              </div>
-            </div> */}
-            <div className="font-semibold text-sm text-center">Action</div>
-          </div>
-
-          <div className="space-y-4">
-            {isLoading ? (
-              <TableSkeleton />
-            ) : data?.data.length === 0 ? (
-              <div className="text-center p-10">No Notification Found</div>
-            ) : (
-              data?.data?.map((item, index) => (
-                <div
-                  key={index}
-                  className="grid grid-cols-4 gap-4 px-6 pt-2 hover:bg-blue-50/30 transition-colors border-t border-[#E3E3E3] group"
-                >
-                  <div className="font-medium text-[#2D3748] text-sm py-2 mt-4">
-                    {item.title}
-                  </div>
-                  <div className="text-gray-500 text-sm leading-relaxed py-2 mt-4">
-                    {item.description}
-                  </div>
-                  <div className="text-center text-gray-600 text-sm py-2 mt-4">
-                    {item.notificationType}
-                  </div>
-                  {/* <div className="text-center mt-4">
-                    <button className="bg-gray-50 border border-gray-100 px-8 py-2 rounded-xl text-sm text-[#2D3748]  hover:shadow-md transition-shadow inline-flex items-center gap-2">
-                      <span className="w-2 h-2 pt-2 bg-green-500 rounded-full"></span>
-                      <p className="text-green-500 text-[14px]">{item.status}</p>
-                    </button>
-                  </div> */}
-                  <div className="flex justify-center gap-4 text-gray-400 py-2 mt-4">
-                    {/* <div className="cursor-pointer p-1 w-6 h-6 hover:bg-blue-100 rounded-full transition-colors">
-                    <img src={pen} alt="edit" />
-                  </div> */}
-                    <div
-                      onClick={() => {
-                        setSelectedId(item?._id);
-
-                        setIsDelete(true);
-                      }}
-                      className="cursor-pointer p-1 w-6 h-6 hover:bg-red-100 rounded-full transition-colors"
-                    >
-                      <img src={bin} alt="delete" />
-                    </div>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
+        <div className="overflow-x-auto">
+          <table className={TABLE}>
+            <thead className={THEAD}>
+              <tr>
+                <th className={TH}>Title</th>
+                <th className={TH}>Description</th>
+                <th className={TH}>{activeTab === "All" ? "User type" : "Audience"}</th>
+                <th className={`${TH} text-right`}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {isLoading ? (
+                <TableSkeleton rows={5} columns={4} />
+              ) : !data?.data?.length ? (
+                <tr>
+                  <td colSpan="4">
+                    <EmptyState icon={Bell} title="No notifications found">
+                      {search ? "Try a different search." : "Notifications you send will appear here."}
+                    </EmptyState>
+                  </td>
+                </tr>
+              ) : (
+                data?.data?.map((item, index) => (
+                  <tr key={index} className={`${TR} cursor-pointer`} onClick={() => setViewItem(item)}>
+                    <td className={`${TD} max-w-[220px] font-medium text-ink`}>
+                      <span className="block truncate" title={item.title}>{item.title}</span>
+                    </td>
+                    <td className={`${TD} max-w-[420px] text-ink-500`}>
+                      <span className="block truncate" title={item.description}>{item.description}</span>
+                    </td>
+                    <td className={TD}>
+                      <div className="flex items-center gap-2">
+                        <Badge tone="info" dot={false}>{item.notificationType}</Badge>
+                        {item.user?.name && (
+                          <span className="max-w-[140px] truncate text-xs text-ink-500" title={item.user.email}>
+                            {item.user.name}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td className={TD}>
+                      <div className="flex justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`View notification ${item.title}`}
+                          title="View details"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setViewItem(item);
+                          }}
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`Delete notification ${item.title}`}
+                          title="Delete"
+                          className="hover:!bg-red-50 hover:!text-red-600"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedId(item?._id);
+                            setIsDelete(true);
+                          }}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
-        <Pagination
-          pagination={data?.pagination || { currentPage: 1, totalPages: 1 }}
-          onPageChange={handlePageChange}
-        />
-      </div>
+        <div className="border-t border-ink-900/10 px-4 pb-3">
+          <Pagination
+            pagination={data?.pagination || { currentPage: 1, totalPages: 1 }}
+            onPageChange={handlePageChange}
+          />
+        </div>
+      </Section>
+
       {requestSendModal && (
         <CreatePushNotificationModal
           isOpen={requestSendModal}
@@ -206,18 +204,70 @@ export default function Notifications() {
           onClick={() => {
             setIsSuccess(false);
           }}
-          message={"Notification Sent"}
-          title={"Notification has been sent Successfully"}
+          title={"Notification sent"}
+          message={"Notification has been sent successfully."}
         />
       )}
+      <Dialog
+        open={!!viewItem}
+        onClose={() => setViewItem(null)}
+        title="Notification details"
+        footer={
+          <Button variant="secondary" onClick={() => setViewItem(null)}>
+            Close
+          </Button>
+        }
+      >
+        {viewItem && (
+          <div className="space-y-4">
+            <div>
+              <p className="text-xs font-medium text-ink-500">Title</p>
+              <p className="mt-1 break-words text-sm font-semibold text-ink">{viewItem.title}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <div>
+                <p className="text-xs font-medium text-ink-500">Sent to</p>
+                <div className="mt-1">
+                  <Badge tone="info" dot={false}>{viewItem.notificationType}</Badge>
+                </div>
+              </div>
+              {viewItem.createdAt && (
+                <div>
+                  <p className="text-xs font-medium text-ink-500">Sent on</p>
+                  <p className="mt-1 text-sm text-ink">{formatDate(viewItem.createdAt)}</p>
+                </div>
+              )}
+            </div>
+            {viewItem.user && (
+              <div>
+                <p className="text-xs font-medium text-ink-500">Recipient</p>
+                <div className="mt-1.5 flex items-center gap-3 rounded-lg border border-ink-900/[0.12] bg-white/50 p-3">
+                  <Avatar src={viewItem.user.profilePicture} name={viewItem.user.name} size="md" />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-ink">{viewItem.user.name}</p>
+                    <p className="truncate text-xs text-ink-500">{viewItem.user.email}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+            <div>
+              <p className="text-xs font-medium text-ink-500">Description</p>
+              <p className="mt-1 max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-ink-900/[0.12] bg-white/50 p-3 text-sm leading-relaxed text-ink-700">
+                {viewItem.description}
+              </p>
+            </div>
+          </div>
+        )}
+      </Dialog>
+
       {isDelete && (
         <DeleteModal
           loading={isDeleteLoading}
           isOpen={isDelete}
           onClick={() => setIsDelete(false)}
           onNext={handleDelete}
-          message={"Notification will be deleted"}
-          title={"Delete Notification"}
+          message={"This notification will be permanently deleted."}
+          title={"Delete notification?"}
         />
       )}
     </div>

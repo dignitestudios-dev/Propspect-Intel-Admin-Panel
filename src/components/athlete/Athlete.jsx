@@ -37,7 +37,7 @@ export default function Athlete({ setSubmit, onNext }) {
       <div className=" max-w-6xl mx-auto min-h-[600px] flex flex-col justify-between">
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-400">
           <section className="space-y-4">
-            <h3 className="font-bold text-gray-800">Athletic Background</h3>
+            <h3 className="font-semibold text-ink">Athletic Background</h3>
             <InputField
               label="Other Sports"
               maxLength={150}
@@ -64,14 +64,14 @@ export default function Athlete({ setSubmit, onNext }) {
           </section>
 
           <section className="space-y-4">
-            <h3 className="font-semibold text-gray-800 text-sm">
+            <h3 className="font-semibold text-ink text-sm">
               Football Character
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-start">
               <div className="md:col-span-1">
-                <div className="bg-white px-3 py-2 rounded-xl border border-gray-300 focus-within:border-blue-500 transition">
-                  <label className="block text-[10px] text-gray-400 font-semibold mb-1 uppercase">
+                <div className="bg-white/70 px-3 py-2 rounded-xl border border-ink-200 focus-within:border-signal transition">
+                  <label className="block text-[10px] text-ink-400 font-semibold mb-1 uppercase">
                     Pi Score
                   </label>
 
@@ -80,7 +80,7 @@ export default function Athlete({ setSubmit, onNext }) {
                     value={formik.values.footballPiScore}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
-                    className="w-full bg-transparent text-gray-800 text-sm focus:outline-none"
+                    className="w-full bg-transparent text-ink text-sm focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
                   >
                     <option value="" disabled>
                       Select Pi Score
@@ -106,7 +106,7 @@ export default function Athlete({ setSubmit, onNext }) {
 
                 {formik.touched.footballPiScore &&
                   formik.errors.footballPiScore && (
-                    <p className="text-red-500 text-xs mt-1">
+                    <p className="text-red-600 text-xs mt-1">
                       {formik.errors.footballPiScore}
                     </p>
                   )}
@@ -125,15 +125,15 @@ export default function Athlete({ setSubmit, onNext }) {
           </section>
 
           <section className="space-y-4">
-            <h3 className="font-semibold text-gray-800 text-sm">
+            <h3 className="font-semibold text-ink text-sm">
               Personal Character
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-start">
               {/* Pi Score */}
               <div className="md:col-span-1">
-                <div className="bg-white px-3 py-2 rounded-xl border border-gray-300 focus-within:border-blue-500 transition">
-                  <label className="block text-[10px] text-gray-400 font-semibold mb-1 uppercase">
+                <div className="bg-white/70 px-3 py-2 rounded-xl border border-ink-200 focus-within:border-signal transition">
+                  <label className="block text-[10px] text-ink-400 font-semibold mb-1 uppercase">
                     Pi Score
                   </label>
 
@@ -142,7 +142,7 @@ export default function Athlete({ setSubmit, onNext }) {
                     value={formik.values.personalPiScore}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
-                    className="w-full bg-transparent text-gray-800 text-sm focus:outline-none"
+                    className="w-full bg-transparent text-ink text-sm focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
                   >
                     <option value="" disabled>
                       Select Pi Score
@@ -168,7 +168,7 @@ export default function Athlete({ setSubmit, onNext }) {
 
                 {formik.touched.personalPiScore &&
                   formik.errors.personalPiScore && (
-                    <p className="text-red-500 text-xs mt-1">
+                    <p className="text-red-600 text-xs mt-1">
                       {formik.errors.personalPiScore}
                     </p>
                   )}
@@ -188,11 +188,11 @@ export default function Athlete({ setSubmit, onNext }) {
           </section>
 
           <section className="space-y-2">
-            <label className="font-bold text-gray-800">
+            <label className="font-semibold text-ink">
               Other Relevant Information
             </label>
             <textarea
-              className="w-full h-32 p-4 bg-white rounded-2xl border border-gray-50 outline-none placeholder:text-gray-300 text-sm shadow-sm focus:ring-1 focus:ring-blue-100 transition-all"
+              className="w-full h-32 p-4 bg-white/70 rounded-2xl border border-ink-900/[0.12] outline-none placeholder:text-ink-400 text-sm shadow-card focus:ring-1 focus:ring-signal/20 transition-all"
               placeholder="Coach Quote here"
               name="otherInfo"
               value={formik.values.otherInfo}
@@ -200,7 +200,7 @@ export default function Athlete({ setSubmit, onNext }) {
               onBlur={formik.handleBlur}
             />
             {formik.touched.otherInfo && formik.errors.otherInfo && (
-              <span className="text-red-500 text-xs">
+              <span className="text-red-600 text-xs">
                 {formik.errors.otherInfo}
               </span>
             )}

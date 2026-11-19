@@ -43,7 +43,7 @@ export default function Stats({ onNext, setSubmit }) {
 
 
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-400">
-          <h3 className="font-bold text-gray-800 text-lg">Add Career Stats</h3>
+          <h3 className="font-semibold text-ink text-lg">Add Career Stats</h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
             <InputField label="Touches" placeholder="Enter touches" name={'touches'} type="number" formik={formik} />

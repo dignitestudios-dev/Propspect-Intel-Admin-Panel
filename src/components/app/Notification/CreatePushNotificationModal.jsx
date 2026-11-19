@@ -1,17 +1,25 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Search, X, ChevronDown, Check } from "lucide-react";
+import Avatar from "../../../ui/Avatar";
 import { getUsers } from "../../../lib/query/queryFn";
 import useDebounce from "../../../lib/store/hook";
-import Pagination from "../../global/Pagination";
 import { notificationSchema } from "../../../schema/notiSchema/NotiSchema";
 import { useFormik } from "formik";
 import axiosinstance from "../../../axios";
 import { ErrorToast, SuccessToast } from "../../global/Toaster";
+import Dialog from "../../../ui/Dialog";
+import Button from "../../../ui/Button";
+import Segmented from "../../../ui/Segmented";
+import { TextField, TextArea } from "../../../ui/Field";
+
+const USER_LIMIT = 6;
 
 const CreatePushNotificationModal = ({ onClick, onNext }) => {
   const [activeTab, setActiveTab] = useState("new");
   const [search, setSearch] = useState("")
-  const [page, setPage] = useState(1)
+  const [activeIndex, setActiveIndex] = useState(0)
+  const pickerRef = useRef(null)
   const [selectedUser, setSelectedUser] = useState(null)
   const [showDropdown, setShowDropdown] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -19,16 +27,36 @@ const CreatePushNotificationModal = ({ onClick, onNext }) => {
   const debouncedSearch = useDebounce(search, 500)
 
   const { data, isLoading } = useQuery({
-    queryKey: ["users", page, debouncedSearch],
-    queryFn: () => getUsers({ page, search: debouncedSearch }),
+    queryKey: ["notification-users", debouncedSearch],
+    queryFn: () => getUsers({ page: 1, itemsPerPage: USER_LIMIT, search: debouncedSearch.trim() }),
+    enabled: activeTab === "user",
     keepPreviousData: true,
-    staleTime: 1000 * 60 * 5,
-
+    staleTime: 1000 * 60,
   });
-  const handlePageChange = (newPage) => {
-    if (newPage >= 1 && newPage <= data?.pagination?.totalPages) {
-      setPage(newPage);
-    }
+  const users = data?.data || [];
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [debouncedSearch, showDropdown]);
+
+  useEffect(() => {
+    if (!showDropdown) return undefined;
+    const onDown = (e) => {
+      if (pickerRef.current && !pickerRef.current.contains(e.target)) setShowDropdown(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [showDropdown]);
+
+  const chooseUser = (user) => {
+    setSelectedUser(user);
+    setSearch("");
+    setShowDropdown(false);
+  };
+
+  const clearUser = () => {
+    setSelectedUser(null);
+    setSearch("");
   };
 
   const formik = useFormik({
@@ -70,163 +98,170 @@ const CreatePushNotificationModal = ({ onClick, onNext }) => {
   });
 
   return (
-    <div className="fixed -inset-6 bg-[#0A150F80] bg-opacity-0 z-50 flex items-center justify-center">
-      <div className="bg-white rounded-[12px] shadow-md p-8 w-[515px]  ">
-        <div className="flex justify-between">
-          <div></div>
-          <p className="text-[#302C2C] text-[20px] font-bold">
-            Send Notification
-          </p>
-          <div
-            className="flex justify-between items-center pb-2 "
-            onClick={onClick}
-          >
-            <span className="cursor-pointer rounded-sm p-[2px]">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5 font-light text-gray-400 "
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M10 8.586l4.95-4.95a1 1 0 111.414 1.414L11.414 10l4.95 4.95a1 1 0 01-1.414 1.414L10 11.414l-4.95 4.95a1 1 0 01-1.414-1.414L8.586 10 3.636 5.05A1 1 0 015.05 3.636L10 8.586z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </span>
-          </div>
-        </div>
+    <Dialog
+      open
+      onClose={onClick}
+      title="Send notification"
+      description="Send a push notification to everyone or to one user."
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClick} disabled={loading}>
+            Cancel
+          </Button>
+          <Button variant="primary" onClick={formik.handleSubmit} loading={loading}>
+            {loading ? "Sending" : "Send"}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <Segmented
+          label="Audience"
+          value={activeTab}
+          onChange={setActiveTab}
+          options={[
+            { value: "new", label: "All users" },
+            { value: "user", label: "Specific user" },
+          ]}
+        />
 
-        <div className="flex flex-col justify-center items-center lg:h-auto md:h-screen border-[1px] border-[#E3E3E3] rounded-xl p-2">
-          {/* Tab Buttons */}
-          <div className="flex justify-between items-center w-full gap-2">
-            <button
-              onClick={() => setActiveTab("new")}
-              className={`w-full px-5 py-2.5 rounded-lg font-semibold transition-colors ${activeTab === "new"
-                ? "bg-[#0085CA] text-white hover:bg-[#0087cad4]"
-                : "bg-transparent border border-[#E3E3E3] text-[#302C2C]"
-                }`}
-            >
-              New Notification
-            </button>
-            <button
-              onClick={() => setActiveTab("user")}
-              className={`w-full px-5 py-2.5 rounded-lg font-semibold transition-colors ${activeTab === "user"
-                ? "bg-[#0085CA] text-white hover:bg-[#0087cad4]"
-                : "bg-transparent border border-[#E3E3E3] text-[#302C2C]"
-                }`}
-            >
-              Specific User
-            </button>
-          </div>
+        {activeTab === "user" && (
+          <div ref={pickerRef} className="relative">
+            <span className="mb-1.5 block text-[13px] font-medium text-ink-700">Send to</span>
 
-          {/* Conditional Content */}
-          <div className="w-full overflow-auto">
-            {activeTab === "user" && (
-              <div className="mt-2 bg-[#FAF8F2] p-4 rounded-lg w-full">
-
-                <p className="text-sm text-[#302C2C] font-light">
-                  Search For User
-                </p>
+            {selectedUser && !showDropdown ? (
+              <div className="flex h-11 w-full items-center gap-1 rounded-lg border border-ink-900/[0.12] bg-white/70 pr-1.5 shadow-card transition-colors hover:border-ink-200">
+                <button
+                  type="button"
+                  onClick={() => setShowDropdown(true)}
+                  aria-label="Change selected user"
+                  className="flex h-full min-w-0 flex-1 items-center gap-3 rounded-lg px-3 text-left"
+                >
+                  <Avatar src={selectedUser.profilePicture} name={selectedUser.name} size="sm" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium text-ink">{selectedUser.name}</span>
+                    <span className="block truncate text-xs text-ink-500">{selectedUser.email}</span>
+                  </span>
+                  <ChevronDown className="h-4 w-4 shrink-0 text-ink-400" />
+                </button>
+                <button
+                  type="button"
+                  onClick={clearUser}
+                  aria-label="Clear selected user"
+                  className="rounded-md p-1.5 text-ink-400 hover:bg-ink-100 hover:text-ink"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
                 <input
                   type="text"
+                  role="combobox"
+                  aria-expanded={showDropdown}
+                  aria-label="Search for a user"
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  autoComplete="off"
+                  autoFocus={!!selectedUser}
+                  placeholder="Search by name or email"
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setShowDropdown(true);
+                  }}
                   onFocus={() => setShowDropdown(true)}
-                  placeholder="Search User Here"
-                  className="w-full mt-2 px-3 py-2 text-sm text-[#302C2C] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0085CA] bg-transparent"
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowDown") {
+                      e.preventDefault();
+                      setActiveIndex((i) => Math.min(i + 1, users.length - 1));
+                    } else if (e.key === "ArrowUp") {
+                      e.preventDefault();
+                      setActiveIndex((i) => Math.max(i - 1, 0));
+                    } else if (e.key === "Enter") {
+                      e.preventDefault();
+                      if (showDropdown && users[activeIndex]) chooseUser(users[activeIndex]);
+                    } else if (e.key === "Escape" && showDropdown) {
+                      e.stopPropagation();
+                      e.nativeEvent.stopPropagation();
+                      setShowDropdown(false);
+                    }
+                  }}
+                  className="h-11 w-full rounded-lg border border-ink-900/[0.12] bg-white/70 pl-9 pr-3 text-sm text-ink shadow-card placeholder:text-ink-400 transition-colors hover:border-ink-200 focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20 focus-visible:ring-offset-0"
                 />
-                {showDropdown && (
-                  <div className="bg-white border rounded-md mt-1 max-h-40 overflow-y-auto">
-                    {isLoading ? (
-                      <div className="p-2 text-sm">Loading...</div>
-                    ) : data?.data?.length > 0 ? (
-                      data.data.map((user) => (
-                        <div
-                          key={user.id}
-                          onClick={() => {
-                            setSelectedUser(user)
-                            setSearch(user.name)
-                            setShowDropdown(false)
-                          }}
-                          className="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
-                        >
-                          {user.name}
-                        </div>
-                      ))
-                    ) : (
-                      <div className="p-2 text-sm text-gray-500">No users found</div>
-                    )}
-                    <div className="mb-2">
-
-                      <Pagination
-                        pagination={data?.pagination || { currentPage: 1, totalPages: 1 }}
-                        onPageChange={handlePageChange}
-                      />
-                    </div>
-                  </div>
-                )}
-
               </div>
             )}
 
-            {/* Notification Title */}
-            <div className="mt-2 bg-[#FAF8F2] p-4 rounded-lg w-full">
-              <p className="text-sm text-[#302C2C] font-light">
-                Notification Title
-              </p>
-              <input
-                type="text"
-                name="title"
-                value={formik.values.title}
-                onChange={formik.handleChange}
-                placeholder="Enter title here"
-                maxLength={50}
-                className="w-full mt-2 px-1 py-2 text-sm text-[#302C2C] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0085CA] bg-transparent"
-              />
-            </div>
-            {formik.touched.title && formik.errors.title && (
-              <p className="text-red-500 text-xs mt-1">
-                {formik.errors.title}
-              </p>
+            {showDropdown && (
+              <div className="glass-menu absolute left-0 right-0 top-full z-20 mt-1.5 overflow-hidden rounded-xl">
+                <ul role="listbox" aria-label="Users" className="max-h-60 overflow-y-auto p-1.5">
+                  {isLoading ? (
+                    <li className="space-y-2 p-2" aria-hidden="true">
+                      {Array.from({ length: 4 }).map((_, i) => (
+                        <div key={i} className="flex animate-pulse items-center gap-3">
+                          <div className="h-8 w-8 rounded-full bg-ink-100" />
+                          <div className="h-3.5 w-2/3 rounded bg-ink-100" />
+                        </div>
+                      ))}
+                    </li>
+                  ) : users.length > 0 ? (
+                    users.map((user, i) => {
+                      const chosen = selectedUser?._id === user._id;
+                      return (
+                        <li key={user._id || user.id} role="option" aria-selected={chosen}>
+                          <button
+                            type="button"
+                            onMouseEnter={() => setActiveIndex(i)}
+                            onClick={() => chooseUser(user)}
+                            className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors ${
+                              i === activeIndex ? "bg-signal/10" : ""
+                            }`}
+                          >
+                            <Avatar src={user.profilePicture} name={user.name} size="sm" />
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-sm font-medium text-ink">{user.name}</span>
+                              <span className="block truncate text-xs text-ink-500">{user.email}</span>
+                            </span>
+                            {chosen && <Check className="h-4 w-4 shrink-0 text-signal" />}
+                          </button>
+                        </li>
+                      );
+                    })
+                  ) : (
+                    <li className="px-3 py-6 text-center text-[13px] text-ink-500">No users found</li>
+                  )}
+                </ul>
+                {!isLoading && (data?.pagination?.totalPages || 1) > 1 && (
+                  <p className="border-t border-ink-900/10 px-3 py-2 text-xs text-ink-500">
+                    Showing the first {USER_LIMIT} users. Type to narrow the list.
+                  </p>
+                )}
+              </div>
             )}
-
-            {/* Description */}
-            <div className="mt-2 bg-[#FAF8F2] p-4 rounded-lg w-full h-[120px]">
-              <p className="text-sm text-[#302C2C] font-light">Description</p>
-              <textarea
-                name="description"
-                value={formik.values.description}
-                onChange={formik.handleChange}
-                placeholder="Enter description here"
-                maxLength={300}
-                className="w-full mt-2 px-3 py-2 text-sm text-[#302C2C] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0085CA] bg-transparent h-[70px] resize-none"
-              />
-              {formik.touched.description && formik.errors.description && (
-                <p className="text-red-500 text-xs mt-1">
-                  {formik.errors.description}
-                </p>
-              )}
-            </div>
           </div>
+        )}
 
-          {/* Action Buttons */}
-          <div className="flex justify-between items-center w-full mt-4 gap-2">
-            <button
-              disabled={loading}
-              onClick={formik.handleSubmit}
-              className="w-full px-5 py-2.5 bg-[#0085CA] text-white rounded-lg font-semibold hover:bg-[#0087cad4] transition-colors"
-            >
-              {loading ? "Sending....." : "Send"}
-            </button>
-            <button className="w-full px-5 py-2.5 rounded-md text-[#302C2C] border-[1px] border-[#E3E3E3]">
-              Cancel
-            </button>
-          </div>
-        </div>
+        <TextField
+          label="Title"
+          type="text"
+          name="title"
+          value={formik.values.title}
+          onChange={formik.handleChange}
+          placeholder="Enter title here"
+          maxLength={50}
+          error={formik.touched.title && formik.errors.title ? formik.errors.title : ""}
+        />
+
+        <TextArea
+          label="Description"
+          name="description"
+          value={formik.values.description}
+          onChange={formik.handleChange}
+          placeholder="Enter description here"
+          maxLength={300}
+          error={formik.touched.description && formik.errors.description ? formik.errors.description : ""}
+        />
       </div>
-    </div>
+    </Dialog>
   );
 };
 

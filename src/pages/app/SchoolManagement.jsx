@@ -1,6 +1,9 @@
-import { FiPlus, FiSearch } from "react-icons/fi";
-import { BiSolidNotification } from "react-icons/bi";
-import { bin, NoImageUpload, pen } from "../../assets/export";
+import { Plus, Search, Pencil, Trash2, GraduationCap } from "lucide-react";
+import { NoImageUpload } from "../../assets/export";
+import Section, { PageHeader } from "../../ui/Section";
+import Button from "../../ui/Button";
+import EmptyState from "../../ui/EmptyState";
+import { Checkbox } from "../../ui/Field";
 import { useEffect, useState } from "react";
 import CreateSchoolModal from "../../components/app/SchoolManagement/CreateSchoolModal";
 import EditSchoolModal from "../../components/app/SchoolManagement/EditSchoolModal";
@@ -10,9 +13,11 @@ import { useQuery } from "@tanstack/react-query";
 import { getSchool } from "../../lib/query/queryFn";
 import axiosinstance from "../../axios";
 import { ErrorToast, SuccessToast } from "../../components/global/Toaster";
-import TableSkeleton from "../../components/global/TableSkeleton";
 import Pagination from "../../components/global/Pagination";
 import useDebounce from "../../lib/store/hook";
+
+// 12 divides evenly into the 2, 3 and 4 column layouts, so the last row is always full.
+const PAGE_SIZE = 12;
 
 export default function SchoolManagement() {
   const [editMode, setEditMode] = useState('')
@@ -29,10 +34,11 @@ export default function SchoolManagement() {
   const [subject, setSubject] = useState(editMode?.name || '');
   const [logo, setLogo] = useState(editMode?.logo ? { src: editMode.logo, name: "Logo.png", size: "2 mb" } : null);
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["school", page, debouncedSearch, sortByName],
+    queryKey: ["school", page, debouncedSearch, sortByName, PAGE_SIZE],
     queryFn: () =>
       getSchool({
         page,
+        itemsPerPage: PAGE_SIZE,
         search: debouncedSearch,
         sort: sortByName,
       }),
@@ -71,127 +77,129 @@ export default function SchoolManagement() {
     }
   }, [editMode]);
   return (
-    <div className="w-full min-h-screen  p-4 font-sans">
-      {/* Header Section */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <div>
-            <div className="flex items-center gap-2 text-sm text-gray-400">
-              <BiSolidNotification className="text-2xl text-black" />
-              <span className="text-xl font-semibold text-gray-900 mt-1">
-                School Management
-              </span>
-            </div>
-
-            {/* <h1 className="text-xl font-semibold text-gray-900 mt-1">
-                     Athlete Management
-                   </h1> */}
-
-            <p className="text-sm px-9 text-gray-500">
-              Manage Schools & Logos.
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4 mt-4 sm:mt-0">
-          <div className="relative">
-            <FiSearch className="absolute left-3 top-2.5 text-gray-400" />
-            <input
-              type="text"
-              value={search}
-              placeholder="Search"
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 pr-3 py-2 border rounded-md text-sm focus:outline-none"
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            <input
-              id="sortName"
-              type="checkbox"
-              checked={sortByName}
-              onChange={(e) => {
-                setSortByName(e.target.checked)
-                setPage(1)
-              }}
-              className="w-4 h-4"
-            />
-            <label htmlFor="sortName" className="text-sm">
-              Sort by Name (A-Z)
-            </label>
-          </div>
-          <button
+    <div className="w-full space-y-5">
+      <PageHeader
+        title="School management"
+        description="Manage schools and their logos."
+        actions={
+          <Button
+            variant="primary"
             onClick={() => {
               setEditMode(null);
-              setSubject("")
-              setLogo(null)
-              setAddSchoolModal(true)
+              setSubject("");
+              setLogo(null);
+              setAddSchoolModal(true);
             }}
-            className="mt-4 sm:mt-0 flex items-center gap-2 px-5 py-2.5 bg-[#0085CA] text-white rounded-lg font-semibold hover:bg-[#0087cad4] transition-colors shadow-sm"
           >
-            <FiPlus strokeWidth={3} />
-            <span>Add School</span>
-          </button>
-        </div>
-      </div>
+            <Plus className="h-4 w-4" />
+            Add school
+          </Button>
+        }
+      />
 
-      {/* Main Card Container */}
-      <div className=" border border-gray-200 rounded-2xl p-6 shadow-sm">
-        {/* Table Container */}
-        <div className="overflow-x-auto border border-gray-200 rounded-xl">
-          <div className="grid grid-cols-4 gap-4 px-6 py-4 bg-white bg-opacity-30 border-b border-gray-200">
-            <div className="font-semibold text-sm">School Name</div>
-            <div className="font-semibold text-sm"></div>
-            <div className="font-semibold text-sm">Logo</div>
-            <div className="font-semibold text-sm ">Action</div>
-          </div>
-
-          <div className="space-y-4">
-            {isLoading ? (<TableSkeleton />)
-              : data?.data?.length === 0 ? <div className="text-center p-10">No Data Found</div> :
-                data?.data?.map((item) => (
-                  <div
-                    key={item._id}
-                    className="grid grid-cols-4 gap-4 px-6 pt-2 hover:bg-blue-50/30 transition-colors border-t border-[#E3E3E3] group"
-                  >
-                    <div className="font-medium text-[#2D3748] text-sm py-2 mt-4">
-                      {item?.name}
-                    </div>
-                    <div className="font-medium text-[#2D3748] text-sm py-2 mt-4"></div>
-                    <div className="">
-                      <img
-                        src={item?.logo || NoImageUpload}
-                        className="rounded-full w-16 h-16 object-cover"
-
-                      />
-                    </div>
-                    <div className="flex gap-4 text-gray-400 py-2 mt-4">
-                      <div
-                        className="cursor-pointer p-1 w-6 h-6 hover:bg-blue-100 rounded-full transition-colors"
-                        onClick={() => {
-                          setEditMode(item)
-                          setAddSchoolModal(true)
-                        }}
-                      >
-                        <img src={pen} alt="edit" />
-                      </div>
-                      <div
-                        onClick={() => {
-                          setDeleteId(item?._id)
-                          setIsDelete(true)
-                        }}
-                        className="cursor-pointer p-1 w-6 h-6 hover:bg-red-100 rounded-full transition-colors"
-                      >
-                        <img src={bin} alt="delete" />
-                      </div>
-                    </div>
+      <Section
+        title="All schools"
+        flush
+        actions={
+          <>
+            <Checkbox
+              id="sortName"
+              label="Sort by name (A-Z)"
+              checked={sortByName}
+              onChange={(e) => {
+                setSortByName(e.target.checked);
+                setPage(1);
+              }}
+            />
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+              <input
+                type="search"
+                value={search}
+                placeholder="Search schools"
+                aria-label="Search schools"
+                onChange={(e) => setSearch(e.target.value)}
+                className="h-8 w-52 rounded-lg border border-ink-900/[0.12] bg-white/70 pl-9 pr-3 text-[13px] text-ink shadow-card placeholder:text-ink-400 focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20"
+              />
+            </div>
+          </>
+        }
+      >
+        <div className="p-5">
+          {isLoading ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" role="status" aria-label="Loading schools">
+              {Array.from({ length: PAGE_SIZE }).map((_, i) => (
+                <div key={i} className="card animate-pulse p-5">
+                  <div className="mx-auto h-16 w-16 rounded-full bg-ink-100" />
+                  <div className="mx-auto mt-4 h-4 w-2/3 rounded bg-ink-100" />
+                  <div className="mt-5 h-8 rounded-lg bg-ink-100" />
+                </div>
+              ))}
+            </div>
+          ) : isError ? (
+            <EmptyState title="Couldn't load schools">Check your connection and refresh the page.</EmptyState>
+          ) : data?.data?.length === 0 ? (
+            <EmptyState icon={GraduationCap} title="No schools found">
+              {search ? "Try a different name." : "Add a school to get started."}
+            </EmptyState>
+          ) : (
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+              {data?.data?.map((item) => (
+                <li
+                  key={item._id}
+                  className="group card flex flex-col items-center p-5 text-center transition-shadow hover:shadow-lift"
+                >
+                  <span className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border border-white bg-white shadow-card ring-4 ring-signal/10">
+                    <img
+                      src={item?.logo || NoImageUpload}
+                      alt=""
+                      className="h-full w-full object-contain p-1.5"
+                    />
+                  </span>
+                  <h3 className="mt-4 line-clamp-2 min-h-[2.5rem] break-words text-sm font-semibold leading-snug text-ink" title={item?.name}>
+                    {item?.name}
+                  </h3>
+                  <div className="mt-4 flex w-full items-center gap-2">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="flex-1"
+                      aria-label={`Edit ${item?.name}`}
+                      onClick={() => {
+                        setEditMode(item);
+                        setAddSchoolModal(true);
+                      }}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                      Edit
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Delete ${item?.name}`}
+                      title="Delete"
+                      className="hover:!bg-red-50 hover:!text-red-600"
+                      onClick={() => {
+                        setDeleteId(item?._id);
+                        setIsDelete(true);
+                      }}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </div>
-                ))}
-          </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        <Pagination
-          pagination={data?.pagination || { currentPage: 1, totalPages: 1 }}
-          onPageChange={handlePageChange}
-        />
-      </div>
+        <div className="border-t border-ink-900/10 px-4 pb-3">
+          <Pagination
+            pagination={data?.pagination || { currentPage: 1, totalPages: 1 }}
+            onPageChange={handlePageChange}
+          />
+        </div>
+      </Section>
+
       {addSchoolModal && (
         <CreateSchoolModal
           editMode={editMode}
@@ -217,8 +225,8 @@ export default function SchoolManagement() {
           onClick={() => {
             setIsSuccess(false);
           }}
-          message={`School Has Been ${editMode?._id ? "Updated" : "Added"}`}
-          title={`School  ${editMode?._id ? "Updated" : "Added"}.`}
+          title={`School ${editMode?._id ? "updated" : "added"}`}
+          message={`School has been ${editMode?._id ? "updated" : "added"} successfully.`}
         />
       )}
       {selectedSchool && (
@@ -236,8 +244,8 @@ export default function SchoolManagement() {
           }}
           loading={deleteLoading}
           onNext={() => handleDelete(deleteId)}
-          message={"School will be deleted"}
-          title={"Delete School"}
+          message={"This school will be permanently deleted."}
+          title={"Delete school?"}
         />
       )}
     </div>

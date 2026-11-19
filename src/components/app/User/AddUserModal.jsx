@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
-import { FiEdit2, FiX } from "react-icons/fi";
+import { Pencil, Eye, EyeOff } from "lucide-react";
 import { useFormik } from "formik";
 import { addUserSchema } from "../../../schema/userSchema/userSchema";
 import { addUserInitialValues } from "../../../init/addUserInitialValues";
 import axiosinstance from "../../../axios";
 import { SuccessToast, ErrorToast } from "../../../components/global/Toaster";
-import { FaRegEye, FaRegEyeSlash } from "react-icons/fa";
+import Dialog from "../../../ui/Dialog";
+import Button from "../../../ui/Button";
+import { TextField } from "../../../ui/Field";
+import Segmented from "../../../ui/Segmented";
 
 const AddUserModal = ({ setIsAddUserModalOpen, userStatus, setUserStatus, onNext, editUser,
   setEditUser, refetch, setIsSuccess, setSuccessType }) => {
@@ -108,229 +111,153 @@ const AddUserModal = ({ setIsAddUserModalOpen, userStatus, setUserStatus, onNext
     const day = String(today.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
   };
+  const selectCls = `h-9 w-full rounded-lg border bg-white/70 px-3 text-sm text-ink shadow-card focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20 ${
+    formik.touched.subscription && formik.errors.subscription ? "border-red-500" : "border-ink-900/[0.12]"
+  }`;
+
   return (
-    <div className="fixed -inset-4 z-50 flex items-center justify-center bg-black bg-opacity-40 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-[24px] shadow-2xl w-full max-w-md relative border border-gray-100 overflow-y-auto max-h-[95vh]">
-
-
-        <button
-          onClick={() => setIsAddUserModalOpen(false)}
-          className="absolute right-4 top-4 p-1.5 bg-gray-50 hover:bg-gray-100 rounded-lg text-gray-600 transition-colors border"
-        >
-          <FiX size={18} />
-        </button>
-
-        <div className="p-6">
-          <h2 className="text-xl font-bold text-center text-gray-800 mb-4">
-            {editUser ? "Edit User" : "Add User"}
-          </h2>
-
-          <form onSubmit={formik.handleSubmit} className="space-y-3">
-
-
-
-            <div className="flex justify-center mb-2">
-              <div className="relative">
-                <div className="w-16 h-16 rounded-full bg-[#FDFBF7] flex items-center justify-center text-gray-400 text-xl font-medium border border-gray-100 overflow-hidden">
-                  {profilePreview ? (
-                    <img src={profilePreview} alt="Profile" className="w-full h-full object-cover" />
-                  ) : (
-                    "U"
-                  )}
-                </div>
-                <label className="absolute bottom-0 right-0 p-1 bg-white border border-gray-200 rounded-full shadow-sm text-gray-600 cursor-pointer">
-                  <FiEdit2 size={12} />
-                  <input
-                    type="file"
-                    accept="image/png, image/jpeg, image/jpg"
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                    onChange={handleFileChange}
-                  />
-                </label>
-              </div>
-
-            </div>
-            {formik.errors.profileImage && (
-              <div className="text-red-500 text-xs mt-1 text-center">{formik.errors.profileImage}</div>
-            )}
-
-            <div className="mb-2">
-              <div className="bg-[#FDFBF7] px-4 py-2 rounded-xl border border-gray-300">
-                <label className="block text-[10px] text-gray-400 font-bold mb-0.5 uppercase tracking-wider">
-                  Username
-                </label>
-                <input
-                  type="text"
-                  name="username"
-                  onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                  value={formik.values.username}
-                  maxLength={50}
-                  className="w-full bg-transparent text-gray-800 font-semibold focus:outline-none text-sm"
-                />
-              </div>
-
-              {formik.touched.username && formik.errors.username && (
-                <p className="text-red-500 text-xs mt-1">
-                  {formik.errors.username}
-                </p>
+    <Dialog
+      open
+      onClose={() => setIsAddUserModalOpen(false)}
+      title={editUser ? "Edit user" : "Add user"}
+      description={editUser ? "Update this account's details." : "Create a new account for the app."}
+      footer={
+        <>
+          <Button variant="secondary" onClick={() => setIsAddUserModalOpen(false)} disabled={loading}>
+            Cancel
+          </Button>
+          <Button variant="primary" type="submit" form="user-form" loading={loading}>
+            {loading ? "Saving..." : editUser ? "Update user" : "Add user"}
+          </Button>
+        </>
+      }
+    >
+      <form id="user-form" onSubmit={formik.handleSubmit} className="space-y-4">
+        <div className="flex flex-col items-center gap-1.5">
+          <div className="relative">
+            <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border border-ink-900/[0.12] bg-white/70 text-xl font-medium text-ink-400 shadow-card">
+              {profilePreview ? (
+                <img src={profilePreview} alt="Profile" className="h-full w-full object-cover" />
+              ) : (
+                "U"
               )}
             </div>
-
-            <div className="mb-2">
-
-              <div className={` ${!!editUser ? 'cursor-not-allowed bg-gray-200' : 'bg-[#FDFBF7] '} px-4 py-2 rounded-xl border border-gray-50`}>
-                <label className="block text-[10px] text-gray-400 font-bold mb-0.5 uppercase tracking-wider">
-                  Email
-                </label>
-                <input
-                  type="email"
-                  name="email"
-                  onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                  value={formik.values.email}
-                  disabled={!!editUser}
-                  maxLength={150}
-                  className={`w-full bg-transparent text-gray-800 font-semibold focus:outline-none text-sm `}
-                />
-              </div>
-              {formik.touched.email && formik.errors.email && (
-                <div className="text-red-500 text-xs mt-1">{formik.errors.email}</div>
-              )}
-            </div>
-
-            <div className="mb-2">
-              <div className="bg-[#FDFBF7] px-4 py-2 rounded-xl border border-gray-50 relative">
-                <label className="block text-[10px] text-gray-400 font-bold mb-0.5 uppercase tracking-wider">
-                  Password
-                </label>
-
-                <input
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                  value={formik.values.password}
-                  maxLength={50}
-                  className="w-full bg-transparent text-gray-800 font-semibold focus:outline-none text-sm pr-8"
-                />
-
-
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
-                >
-                  {showPassword ? <FaRegEye size={16} /> : <FaRegEyeSlash size={16} />}
-                </button>
-              </div>
-
-              {formik.touched.password && formik.errors.password && (
-                <div className="text-red-500 text-xs mt-1">
-                  {formik.errors.password}
-                </div>
-              )}
-            </div>
-            <div className="mb-2">
-              <div className="bg-[#FDFBF7] px-4 py-2 rounded-xl border border-gray-50">
-                <label className="block text-[10px] text-gray-400 font-bold mb-0.5 uppercase tracking-wider">
-                  Subscription Plan
-                </label>
-
-                <select
-                  name="subscription"
-                  onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                  value={formik.values.subscription}
-                  className="w-full bg-transparent text-gray-800 font-semibold focus:outline-none text-sm"
-                >
-                  <option value="">Select Plan</option>
-                  <option value="Basic">Basic</option>
-                  <option value="Premium">Premium</option>
-                  <option value="Pro">Pro</option>
-                </select>
-
-              </div>
-              {formik.touched.subscription && formik.errors.subscription && (
-                <div className="text-red-500 text-xs mt-1">
-                  {formik.errors.subscription}
-                </div>
-              )}
-            </div>
-
-            <div className="mb-2">
-              <div className="bg-[#FDFBF7] px-4 py-2 rounded-xl border border-gray-50">
-                <label className="block text-[10px] text-gray-400 font-bold mb-0.5 uppercase tracking-wider">
-                  Subscription Date
-                </label>
-                <input
-                  type="date"
-                  name="subscriptionDate"
-                  onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                  value={formik.values.subscriptionDate}
-                  min={getTodayLocal()}
-                  className="w-full bg-transparent text-gray-800 font-semibold focus:outline-none text-sm"
-                />
-              </div>
-              {formik.touched.subscriptionDate && formik.errors.subscriptionDate && (
-                <div className="text-red-500 text-xs mt-1">{formik.errors.subscriptionDate}</div>
-              )}
-
-            </div>
-
-
-            <div className="pt-1">
-              <p className="text-xs font-bold text-gray-800 mb-2">Set Status</p>
-              <div className="flex bg-[#FDFBF7] p-1 rounded-xl border border-gray-50">
-                {["Active", "Inactive"].map((status) => (
-                  <button
-                    key={status}
-                    type="button"
-                    onClick={() => {
-                      setUserStatus(status);
-                      formik.setFieldValue("status", status);
-                    }}
-                    className={`flex-1 py-1.5 text-sm font-medium rounded-lg transition-all ${formik.values.status === status
-                      ? "bg-white shadow-sm text-gray-800"
-                      : "text-[#0D0C0C99]"
-                      }`}
-                  >
-                    {status}
-                  </button>
-                ))}
-              </div>
-              {formik.touched.status && formik.errors.status && (
-                <div className="text-red-500 text-xs mt-1">{formik.errors.status}</div>
-              )}
-            </div>
-
-
-            <div className="flex gap-3 pt-2">
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex-1 bg-[#0085CA] text-white py-3 rounded-xl text-sm font-bold hover:bg-blue-600 transition-colors"
-              >
-                {loading
-                  ? "Saving..."
-                  : editUser
-                    ? "Update User"
-                    : "Add User"}
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsAddUserModalOpen(false)}
-                className="flex-1 bg-white border border-gray-200 text-gray-800 py-3 rounded-xl text-sm font-bold hover:bg-gray-50 transition-colors"
-              >
-                Cancel
-              </button>
-            </div>
-
-          </form>
+            <label className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-ink-900/[0.12] bg-white text-ink-600 shadow-card hover:text-ink focus-within:ring-2 focus-within:ring-signal/40">
+              <Pencil className="h-3 w-3" />
+              <span className="sr-only">Change profile photo</span>
+              <input
+                type="file"
+                accept="image/png, image/jpeg, image/jpg"
+                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                onChange={handleFileChange}
+              />
+            </label>
+          </div>
+          {formik.errors.profileImage && (
+            <p role="alert" className="text-center text-xs text-red-600">{formik.errors.profileImage}</p>
+          )}
         </div>
-      </div>
-    </div>
+
+        <TextField
+          label="Username"
+          type="text"
+          name="username"
+          data-autofocus
+          onChange={formik.handleChange}
+          onBlur={formik.handleBlur}
+          value={formik.values.username}
+          maxLength={50}
+          error={formik.touched.username && formik.errors.username}
+        />
+
+        <TextField
+          label="Email"
+          type="email"
+          name="email"
+          onChange={formik.handleChange}
+          onBlur={formik.handleBlur}
+          value={formik.values.email}
+          disabled={!!editUser}
+          maxLength={150}
+          error={formik.touched.email && formik.errors.email}
+        />
+
+        <TextField
+          label="Password"
+          type={showPassword ? "text" : "password"}
+          name="password"
+          onChange={formik.handleChange}
+          onBlur={formik.handleBlur}
+          value={formik.values.password}
+          maxLength={50}
+          error={formik.touched.password && formik.errors.password}
+          trailing={
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="rounded-md p-1.5 text-ink-500 hover:text-ink"
+            >
+              {showPassword ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+            </button>
+          }
+        />
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="user-plan" className="mb-1.5 block text-[13px] font-medium text-ink-700">
+              Subscription plan
+            </label>
+            <select
+              id="user-plan"
+              name="subscription"
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              value={formik.values.subscription}
+              className={selectCls}
+            >
+              <option value="">Select plan</option>
+              <option value="Basic">Basic</option>
+              <option value="Premium">Premium</option>
+              <option value="Pro">Pro</option>
+            </select>
+            {formik.touched.subscription && formik.errors.subscription && (
+              <p role="alert" className="mt-1.5 text-xs text-red-600">{formik.errors.subscription}</p>
+            )}
+          </div>
+
+          <TextField
+            label="Subscription end date"
+            type="date"
+            name="subscriptionDate"
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            value={formik.values.subscriptionDate}
+            min={getTodayLocal()}
+            error={formik.touched.subscriptionDate && formik.errors.subscriptionDate}
+          />
+        </div>
+
+        <div>
+          <p className="mb-1.5 text-[13px] font-medium text-ink-700">Status</p>
+          <Segmented
+            label="User status"
+            value={formik.values.status}
+            onChange={(status) => {
+              setUserStatus(status);
+              formik.setFieldValue("status", status);
+            }}
+            options={[
+              { value: "Active", label: "Active" },
+              { value: "Inactive", label: "Inactive" },
+            ]}
+          />
+          {formik.touched.status && formik.errors.status && (
+            <p role="alert" className="mt-1.5 text-xs text-red-600">{formik.errors.status}</p>
+          )}
+        </div>
+      </form>
+    </Dialog>
   );
 };
 

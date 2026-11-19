@@ -43,10 +43,10 @@
         <div className=" max-w-6xl mx-auto min-h-[600px] flex flex-col justify-between">
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-400">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="font-bold text-gray-800 text-lg">Add Achievements</h3>
+              <h3 className="font-semibold text-ink text-lg">Add Achievements</h3>
               <button
                 onClick={addAchievement}
-                className="px-6 py-2 rounded-xl border-2 border-[#0085CA] text-[#0085CA] font-bold text-sm hover:bg-blue-50 transition-colors"
+                className="px-6 py-2 rounded-xl border-2 border-[#0085CA] text-[#0085CA] font-semibold text-sm hover:bg-blue-50 transition-colors"
               >
                 Add Achievement
               </button>
@@ -54,9 +54,9 @@
 
             <div className="space-y-6">
               {formik.values.achievements.map((ach, index) => (
-                <div key={index} className="p-6 rounded-2xl border-2 border-gray-200 relative">
+                <div key={index} className="p-6 rounded-2xl border-2 border-ink-200 relative">
                   <div className="flex justify-between items-center mb-4">
-                    <h4 className="font-bold text-gray-600">Achievement {index + 1}</h4>
+                    <h4 className="font-semibold text-ink-600">Achievement {index + 1}</h4>
                     <button
                       type="button"
                       onClick={() => removeAchievement(index)}
@@ -78,17 +78,17 @@
                     className="w-full p-3 border rounded-xl text-sm mb-2"
                   />
                   {formik.errors.achievements?.[index]?.title && formik.touched.achievements?.[index]?.title && (
-                    <span className="text-red-500 text-xs">{formik.errors.achievements[index].title}</span>
+                    <span className="text-red-600 text-xs">{formik.errors.achievements[index].title}</span>
                   )}
                   <textarea
                     name={`achievements[${index}].description`}
                     value={ach.description}
                     onChange={formik.handleChange}
                     placeholder="Description"
-                    className="w-full h-32 p-4 outline-none text-sm text-gray-700 placeholder:text-gray-300 resize-none rounded-xl border"
+                    className="w-full h-32 p-4 outline-none text-sm text-ink-700 placeholder:text-ink-400 resize-none rounded-xl border"
                   />
                   {formik.errors.achievements?.[index]?.description && formik.touched.achievements?.[index]?.description && (
-                    <span className="text-red-500 text-xs">{formik.errors.achievements[index].description}</span>
+                    <span className="text-red-600 text-xs">{formik.errors.achievements[index].description}</span>
                   )}
                 </div>
               ))}

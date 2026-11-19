@@ -1,31 +1,26 @@
-/* eslint-disable react/prop-types */
+import Dialog from "../../ui/Dialog";
+import Button from "../../ui/Button";
 
-const DeleteModal = ({ onClick, onNext, title, message,loading }) => {
+const DeleteModal = ({ onClick, onNext, title, message, loading }) => {
   return (
-    <div className="fixed -inset-6 bg-[#0A150F80] bg-opacity-0 z-50 flex items-center justify-center">
-      <div className="bg-white rounded-[12px] shadow-md px-4 py-4 w-[515px]">
-        <div className="flex flex-col lg:h-auto md:h-screen rounded-xl p-2 ">
-          <p className="text-[16px] text-[#302C2C] font-semibold">{title}</p>
-
-          <p className="text-sm text-[#302C2C] font-light">{message}</p>
-        </div>
-        <div className="flex justify-end items-center w-full mt-4 gap-2">
-          <div className="w-full"></div>
-          <button
-            onClick={onClick}
-            className="w-full px-5 py-2.5 rounded-md text-[#302C2C] font-semibold border-[1px] border-[#E3E3E3]"
-          >
+    <Dialog
+      open
+      size="sm"
+      onClose={() => !loading && onClick?.()}
+      title={title}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClick} disabled={loading}>
             Cancel
-          </button>
-          <button
-            onClick={onNext}
-            className="w-full px-5 py-2.5 bg-red-600 text-white rounded-lg  hover:bg-red-700 transition-colors"
-          >
-            {loading ? "Deleting..." : "Delete"}
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+          <Button variant="danger" onClick={onNext} loading={loading} data-autofocus>
+            {loading ? "Deleting" : "Delete"}
+          </Button>
+        </>
+      }
+    >
+      {message && <p className="text-sm leading-relaxed text-ink-600">{message}</p>}
+    </Dialog>
   );
 };
 
