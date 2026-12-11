@@ -26,13 +26,22 @@ import Button from "../../ui/Button";
 import EmptyState from "../../ui/EmptyState";
 import Segmented from "../../ui/Segmented";
 import { TABLE, THEAD, TH, TR, TD } from "../../ui/table";
-const positions = [
-  "Point Guard",
-  "Shooting Guard",
-  "Small Forward",
-  "Center",
-  "Power Forward",
+import Highlight from "../../ui/Highlight";
+const POSITIONS = [
+  "Quarterback",
+  "Running Back",
+  "Wide Receiver",
+  "Tight End",
+  "Offensive Line",
+  "Defensive Line",
+  "Linebacker",
+  "Defensive Back",
+  "Athlete",
+  "Specialist",
 ];
+const NO_FILTERS = { gradYear: "", positions: [], minAge: "", maxAge: "", hasRequests: "" };
+const FIELD =
+  "mt-1.5 h-9 w-full rounded-lg border border-ink-900/[0.12] bg-white/80 px-2.5 text-[13px] text-ink focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20";
 export default function Atheletes() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
@@ -52,23 +61,20 @@ export default function Atheletes() {
   const [csvExportLoading, setCsvExportLoading] = useState(false);
   const [isDeleteLoading, setIsDeleteLoading] = useState(false);
   const [templateLoading, setTemplateLoading] = useState(false);
-  // const [selectedAgeRange, setSelectedAgeRange] = useState("");
-  const [selectedGradYear, setSelectedGradYear] = useState("");
-  const [gradYear, setGradYear] = useState("");
-
-  const [selectedPosition, setSelectedPosition] = useState("");
-  const [position, setPosition] = useState("");
+  // `draft` is what the filter panel shows; `filters` is what has been applied to the table.
+  const [draft, setDraft] = useState(NO_FILTERS);
+  const [filters, setFilters] = useState(NO_FILTERS);
+  const filterCount = [filters.gradYear, filters.positions.length, filters.minAge || filters.maxAge, filters.hasRequests].filter(Boolean).length;
   const [uploaded, setUploaded] = useState(false);
 
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["athelete", page, debouncedSearch, tabs, gradYear],
+    queryKey: ["athelete", page, debouncedSearch, tabs, filters],
     queryFn: () =>
       getAthelete({
         page,
         search: debouncedSearch,
         active: tabs === "Active" ? true : tabs === "Archived" ? false : "all",
-        gradYear,
-        // position,
+        ...filters,
       }),
     keepPreviousData: true,
     staleTime: 1000 * 60 * 5,
@@ -91,20 +97,25 @@ export default function Atheletes() {
     }
   };
 
+  const setField = (key, value) => setDraft((prev) => ({ ...prev, [key]: value }));
+  const togglePosition = (p) =>
+    setField("positions", draft.positions.includes(p) ? draft.positions.filter((x) => x !== p) : [...draft.positions, p]);
   const handleApplyFilter = () => {
-    // setPosition(selectedPosition);
-    setGradYear(selectedGradYear);
+    const { minAge, maxAge } = draft;
+    if (minAge && maxAge && Number(minAge) > Number(maxAge)) {
+      ErrorToast("Minimum age can't be more than maximum age");
+      return;
+    }
+    setFilters(draft);
     setPage(1);
+    setSelectedIds([]);
     setFilterOpen(false);
   };
   const handleResetFilter = () => {
-    // setSelectedAgeRange("");
-    setSelectedGradYear("");
-    setSelectedPosition("");
-    setGradYear("");
-    // setPosition("");
+    setDraft(NO_FILTERS);
+    setFilters(NO_FILTERS);
     setPage(1);
-    refetch();
+    setSelectedIds([]);
   };
   const handleTabChange = (tab) => {
     setTabs(tab);
@@ -385,31 +396,74 @@ export default function Atheletes() {
                 onClick={() => setFilterOpen(!filterOpen)}
                 aria-expanded={filterOpen}
               >
-                Filter{gradYear ? ` · ${gradYear}` : ""}
+                Filter{filterCount ? ` · ${filterCount}` : ""}
                 <ChevronDown className="h-3.5 w-3.5" />
               </Button>
 
               {filterOpen && (
-                <div className="glass-menu absolute right-0 z-50 mt-2 w-64 space-y-4 p-4">
-                  <div>
-                    <label htmlFor="grad-year" className="text-[13px] font-medium text-ink-700">
-                      Grad year
-                    </label>
+                <div className="glass-menu absolute right-0 z-50 mt-2 max-h-[70vh] w-72 space-y-4 overflow-y-auto p-4">
+                  <fieldset>
+                    <legend className="text-[13px] font-medium text-ink-700">Position</legend>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {POSITIONS.map((p) => {
+                        const on = draft.positions.includes(p);
+                        return (
+                          <button
+                            key={p}
+                            type="button"
+                            aria-pressed={on}
+                            onClick={() => togglePosition(p)}
+                            className={`h-7 rounded-full border px-2.5 text-xs font-medium transition-colors ${on ? "border-signal bg-signal/10 text-signal" : "border-ink-900/[0.12] bg-white/80 text-ink-600 hover:bg-white"}`}
+                          >
+                            {p}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
 
-                    <select
-                      id="grad-year"
-                      value={selectedGradYear}
-                      onChange={(e) => setSelectedGradYear(e.target.value)}
-                      className="mt-1.5 h-9 w-full rounded-lg border border-ink-900/[0.12] bg-white/80 px-2.5 text-[13px] text-ink focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20"
-                    >
-                      <option value="">Select grad year</option>
+                  <fieldset>
+                    <legend className="text-[13px] font-medium text-ink-700">Age</legend>
+                    <div className="grid grid-cols-2 gap-2">
+                      {[
+                        ["minAge", "From"],
+                        ["maxAge", "To"],
+                      ].map(([key, label]) => (
+                        <input
+                          key={key}
+                          type="number"
+                          min="1"
+                          max="99"
+                          placeholder={label}
+                          aria-label={`Age ${label.toLowerCase()}`}
+                          value={draft[key]}
+                          onChange={(e) => setField(key, e.target.value.replace(/\D/g, "").slice(0, 2))}
+                          className={FIELD}
+                        />
+                      ))}
+                    </div>
+                  </fieldset>
+
+                  <label className="block text-[13px] font-medium text-ink-700">
+                    Requests
+                    <select value={draft.hasRequests} onChange={(e) => setField("hasRequests", e.target.value)} className={FIELD}>
+                      <option value="">All</option>
+                      <option value="true">With requests</option>
+                      <option value="false">Without requests</option>
+                    </select>
+                  </label>
+
+                  <label className="block text-[13px] font-medium text-ink-700">
+                    Grad year
+                    <select value={draft.gradYear} onChange={(e) => setField("gradYear", e.target.value)} className={FIELD}>
+                      <option value="">All</option>
                       {Array.from({ length: 5 }, (_, i) => (
                         <option key={i} value={(2027 + i).toString()}>
                           {2027 + i}
                         </option>
                       ))}
                     </select>
-                  </div>
+                  </label>
 
                   <div className="flex justify-between gap-2 pt-1">
                     <Button variant="secondary" size="sm" onClick={handleResetFilter}>
@@ -460,7 +514,7 @@ export default function Atheletes() {
                 <th className={TH}>Athlete</th>
                 <th className={TH}>Position</th>
                 <th className={TH}>Age</th>
-                <th className={TH}>Interests</th>
+                <th className={TH}>Requests</th>
                 <th className={TH}>Status</th>
                 <th className={`${TH} text-right`}>Actions</th>
               </tr>
@@ -479,7 +533,7 @@ export default function Atheletes() {
                 <tr>
                   <td colSpan="7">
                     <EmptyState icon={Trophy} title="No athletes found">
-                      {search || gradYear ? "Try a different search or clear the filter." : "Add an athlete to get started."}
+                      {search || filterCount ? "Try a different search or clear the filter." : "Add an athlete to get started."}
                     </EmptyState>
                   </td>
                 </tr>
@@ -505,7 +559,7 @@ export default function Atheletes() {
                       <div className="flex items-center gap-3">
                         <Avatar src={athlete?.basicInfo?.image || Emptyimg} name={athlete?.basicInfo?.name} size="sm" />
                         <span className="block max-w-[170px] truncate font-medium text-ink">
-                          {athlete?.basicInfo?.name || "N/A"}
+                          <Highlight text={athlete?.basicInfo?.name || "N/A"} query={debouncedSearch} />
                         </span>
                       </div>
                     </td>

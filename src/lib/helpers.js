@@ -120,9 +120,9 @@ export const formatAthleteForCSV = (athlete) => {
     "Media URLs": athlete.media?.join(" | "),
 
     // Interest Stats
-    "Interest Total": athlete.intrestStats?.total,
-    "Interest Pending": athlete.intrestStats?.pending,
-    "Interest Updated": athlete.intrestStats?.updated,
+    "Requests Total": athlete.intrestStats?.total,
+    "Requests Pending": athlete.intrestStats?.pending,
+    "Requests Updated": athlete.intrestStats?.updated,
   };
 };
 

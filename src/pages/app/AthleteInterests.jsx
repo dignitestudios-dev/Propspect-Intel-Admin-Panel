@@ -94,7 +94,7 @@ export default function AthleteInterests() {
       </div>
 
       {isLoading ? (
-        <div className="space-y-3 animate-pulse" role="status" aria-label="Loading interests">
+        <div className="space-y-3 animate-pulse" role="status" aria-label="Loading change requests">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="card p-5">
               <div className="flex items-center gap-3">
@@ -110,16 +110,16 @@ export default function AthleteInterests() {
         </div>
       ) : isError ? (
         <div className="card">
-          <EmptyState title="Couldn't load interests">Check your connection and try again.</EmptyState>
+          <EmptyState title="Couldn't load change requests">Check your connection and try again.</EmptyState>
         </div>
       ) : data?.length === 0 ? (
         <div className="card">
-          <EmptyState icon={MessageSquare} title="No interest found">
-            Requests from users interested in this athlete will appear here.
+          <EmptyState icon={MessageSquare} title="No change requests">
+            Change requests from users for this athlete will appear here.
           </EmptyState>
         </div>
       ) : (
-        <Section title="Interest requests" bodyClassName="divide-y divide-ink-900/10 !p-0">
+        <Section title="Change requests" bodyClassName="divide-y divide-ink-900/10 !p-0">
           {data.map((req) => (
             <div key={req._id || req.user?.id} className="space-y-3 p-5">
               <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">

@@ -34,7 +34,10 @@ export const getAthelete = async ({
   search,
   active,
   gradYear,
-  position,
+  positions = [],
+  minAge,
+  maxAge,
+  hasRequests,
 }) => {
   const params = new URLSearchParams({
     page,
@@ -42,7 +45,11 @@ export const getAthelete = async ({
     search,
     active,
     ...(gradYear ? { gradYear } : {}),
-    ...(position ? { position } : {}),
+    // Comma-separated, which the API's filter parsing splits into several values.
+    ...(positions.length ? { position: positions.join(",") } : {}),
+    ...(minAge ? { minAge } : {}),
+    ...(maxAge ? { maxAge } : {}),
+    ...(hasRequests ? { hasRequests } : {}),
   });
 
   const res = await axiosinstance.get(`/athlete?${params.toString()}`);

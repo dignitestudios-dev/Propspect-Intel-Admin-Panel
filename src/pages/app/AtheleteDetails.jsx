@@ -205,7 +205,7 @@ export default function AthleteDetails() {
                 }
               >
                 <Users className="h-4 w-4" />
-                Interests ({athlete?.basicInfo?.intrestCount})
+                Change Requests ({athlete?.basicInfo?.intrestCount || 0})
               </Button>
               <Button variant="secondary" onClick={handleBulkArchive} disabled={archiveLoading}>
                 {athlete?.isActive ? <Archive className="h-4 w-4" /> : <ArchiveRestore className="h-4 w-4" />}
