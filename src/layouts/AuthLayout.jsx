@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Outlet } from "react-router";
 import { Lock, Users, Trophy, Bell, GraduationCap, MapPin, BarChart3 } from "lucide-react";
 import { Logo } from "../assets/export";
+import bgImg from "../assets/auth-bg.webp";
 
 // A loose, hand-placed cluster instead of a grid: mixed sizes, tilts and fills.
 const CLUSTER = [
@@ -28,6 +29,9 @@ const AuthLayout = () => {
     <div className="grid min-h-screen lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       {/* Console panel */}
       <aside className="relative hidden overflow-hidden bg-[#070B14] p-10 text-white lg:flex lg:flex-col lg:justify-between">
+        {/* stadium photo under a see-through dark layer */}
+        <img src={bgImg} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <div aria-hidden="true" className="absolute inset-0 bg-[#070B14]/80" />
         <div
           aria-hidden="true"
           className="absolute inset-0 opacity-[0.12] [background-image:linear-gradient(to_right,#94a3b8_1px,transparent_1px),linear-gradient(to_bottom,#94a3b8_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_80%)]"
