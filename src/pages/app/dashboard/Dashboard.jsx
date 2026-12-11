@@ -8,7 +8,7 @@ import AddUserModal from "../../../components/app/User/AddUserModal";
 import CreatePushNotificationModal from "../../../components/app/Notification/CreatePushNotificationModal";
 import AddAthleteModal from "../../../components/athlete/AddAthleteModal";
 import AthleteAiModal from "../../../components/athlete/AthleteAiModal";
-import useDebounce, { useAuth } from "../../../lib/store/hook";
+import { useAuth } from "../../../lib/store/hook";
 import { useQuery } from "@tanstack/react-query";
 import {
   getAdminStats,
@@ -26,6 +26,7 @@ import Button from "../../../ui/Button";
 import Segmented from "../../../ui/Segmented";
 import EmptyState from "../../../ui/EmptyState";
 import { TABLE, THEAD, TH, TR, TD } from "../../../ui/table";
+import useListParams from "../../../lib/listParams";
 
 /** Branching connector: athlete -> app logo -> requesting user. */
 function RequestLink() {
@@ -51,25 +52,28 @@ function RequestLink() {
 export default function Dashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [active, setActive] = useState("All");
-  const [popularactive, setpopularActive] = useState("7d");
+  // Each list on this page keeps its own filter and page in the address bar.
+  const { get, pageOf, update } = useListParams();
+  const active = get("requests", "All");
+  const setActive = (v) => update({ requests: v === "All" ? "" : v, reqPage: "" }, { replace: true });
+  const popularactive = get("views", "7d");
+  const setpopularActive = (v) => update({ views: v === "7d" ? "" : v, viewPage: "" }, { replace: true });
   const [isSuccess, setIsSuccess] = useState(false);
   const [requestSendModal, setRequestSendModal] = useState(false);
   const [isAddAthleteModalOpen, setIsAddAthleteModalOpen] = useState(false);
   const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false);
   const [aiModal, setAiModal] = useState(false);
-  const [statsFilter, setStatsFilter] = useState("7d");
+  const statsFilter = get("stats", "7d");
+  const setStatsFilter = (v) => update({ stats: v === "7d" ? "" : v }, { replace: true });
   const [userStatus, setUserStatus] = useState("Active");
-  const [page, setPage] = useState(1);
-  const [userPage, setUserPage] = useState(1);
-  const [search, setSearch] = useState("");
-  const [mostViewPage, setMostViewPage] = useState(1);
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All");
-  const [appliedStartDate, setAppliedStartDate] = useState("");
-  const [appliedEndDate, setAppliedEndDate] = useState("");
-  const debouncedSearch = useDebounce(search, 500);
+  const page = pageOf("reqPage");
+  const userPage = pageOf("userPage");
+  const mostViewPage = pageOf("viewPage");
+  const appliedStartDate = get("from");
+  const appliedEndDate = get("to");
+  const [startDate, setStartDate] = useState(appliedStartDate);
+  const [endDate, setEndDate] = useState(appliedEndDate);
+  const statusFilter = get("status", "All");
   const [successType, setSuccessType] = useState("");
 
   const statusTones = {
@@ -111,7 +115,6 @@ export default function Dashboard() {
     queryKey: [
       "users",
       userPage,
-      debouncedSearch,
       appliedStartDate,
       appliedEndDate,
       statusFilter,
@@ -119,7 +122,7 @@ export default function Dashboard() {
     queryFn: () =>
       getUsers({
         page: userPage,
-        search: debouncedSearch,
+        search: "",
         startDate: appliedStartDate,
         endDate: appliedEndDate,
         statusFilter,
@@ -130,7 +133,7 @@ export default function Dashboard() {
 
   const handlePageChange = (newPage) => {
     if (newPage >= 1 && newPage <= athleteData?.pagination?.totalPages) {
-      setPage(newPage);
+      update({ reqPage: newPage > 1 ? newPage : "" });
     }
   };
 
@@ -139,12 +142,12 @@ export default function Dashboard() {
       newPage >= 1 &&
       newPage <= athleteMostViewData?.pagination?.totalPages
     ) {
-      setMostViewPage(newPage);
+      update({ viewPage: newPage > 1 ? newPage : "" });
     }
   };
   const handleUserPageChange = (newPage) => {
     if (newPage >= 1 && newPage <= userData?.pagination?.totalPages) {
-      setUserPage(newPage);
+      update({ userPage: newPage > 1 ? newPage : "" });
     }
   };
   const getOrdinal = (n) => {
@@ -378,9 +381,7 @@ export default function Dashboard() {
             <Button
               variant="primary"
               onClick={() => {
-                setAppliedStartDate(startDate);
-                setAppliedEndDate(endDate);
-                setPage(1);
+                update({ from: startDate, to: endDate, userPage: "" }, { replace: true });
               }}
             >
               Apply
@@ -390,9 +391,7 @@ export default function Dashboard() {
               onClick={() => {
                 setStartDate("");
                 setEndDate("");
-                setAppliedStartDate("");
-                setAppliedEndDate("");
-                setPage(1);
+                update({ from: "", to: "", userPage: "" }, { replace: true });
                 userRefetch();
               }}
             >
@@ -400,7 +399,7 @@ export default function Dashboard() {
             </Button>
             <select
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onChange={(e) => update({ status: e.target.value === "All" ? "" : e.target.value, userPage: "" }, { replace: true })}
               aria-label="User status"
               className={dateInput}
             >

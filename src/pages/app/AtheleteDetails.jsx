@@ -31,6 +31,7 @@ import { ErrorToast, SuccessToast } from "../../components/global/Toaster";
 import DeleteModal from "../../components/global/DeleteModal";
 import DetailPageSkeleton from "../../components/global/DetailPageSkeleton";
 import { Emptyimg } from "../../assets/export";
+import { listPath } from "../../lib/listParams";
 
 export default function AthleteDetails() {
   const { id } = useParams();
@@ -110,7 +111,7 @@ export default function AthleteDetails() {
       if (response.status === 200 || response.status === 201) {
         SuccessToast(response?.data?.message);
         setIsDelete(false);
-        navigate("/app/athletes");
+        navigate(listPath("/app/athletes"));
         query.invalidateQueries({ queryKey: ["athelete"] });
         query.invalidateQueries({ queryKey: ["atheleteCount"] });
         query.invalidateQueries({ queryKey: ["adminstats"] });

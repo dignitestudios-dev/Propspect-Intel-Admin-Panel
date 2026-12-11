@@ -18,6 +18,7 @@ import { useNavigate, useParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getAtheleteById } from "../../lib/query/queryFn";
 import { setAthleteId, setFormData, setMode } from "../../lib/store/feature/athleteFormSlice";
+import { listPath } from "../../lib/listParams";
 
 const TABS = [
   "Basic Info",
@@ -318,7 +319,7 @@ export default function AthleteFormManager() {
             setAthleteCreated(false);
             queryClient.invalidateQueries({ queryKey: ["athelete"] });
             queryClient.invalidateQueries({ queryKey: ["atheleteid"] });
-            navigate("/app/athletes");
+            navigate(listPath("/app/athletes"));
           }}
           title={`Athlete ${successType}`}
           message={`Athlete profile has been ${successType}.`}

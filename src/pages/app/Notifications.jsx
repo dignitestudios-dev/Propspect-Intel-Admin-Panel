@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Search, Plus, Trash2, Bell, Eye } from "lucide-react";
 import Dialog from "../../ui/Dialog";
 import Avatar from "../../ui/Avatar";
@@ -12,43 +12,41 @@ import { TABLE, THEAD, TH, TR, TD } from "../../ui/table";
 import CreatePushNotificationModal from "../../components/app/Notification/CreatePushNotificationModal";
 import DeleteModal from "../../components/global/DeleteModal";
 import SuccessModal from "../../components/global/SuccessModal";
-import useDebounce from "../../lib/store/hook";
 import { useQuery } from "@tanstack/react-query";
 import { getNotification } from "../../lib/query/queryFn";
 import TableSkeleton from "../../components/global/TableSkeleton";
 import Pagination from "../../components/global/Pagination";
 import axiosinstance from "../../axios";
 import { ErrorToast, SuccessToast } from "../../components/global/Toaster";
+import useListParams, { useClampPage, useSearchBox } from "../../lib/listParams";
 
 export default function Notifications() {
-  const [activeTab, setActiveTab] = useState("All");
+  const { get, pageOf, update } = useListParams();
+  const activeTab = get("tab", "All");
+  const setActiveTab = (tab) => update({ tab: tab === "All" ? "" : tab, page: "" });
   const [requestSendModal, setRequestSendModal] = useState(false);
   const [isDelete, setIsDelete] = useState(false);
   const [isDeleteLoading, setIsDeleteLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [search, setSearch] = useState("");
+  const query = get("q");
+  const [search, setSearch] = useSearchBox(query, update);
   const [selectedId, setSelectedId] = useState(null);
   const [viewItem, setViewItem] = useState(null);
-  const [page, setPage] = useState(1);
-  const debouncedSearch = useDebounce(search, 500);
+  const page = pageOf();
   const { data, isLoading, refetch } = useQuery({
-    queryKey: ["notification", page, debouncedSearch, activeTab],
+    queryKey: ["notification", page, query, activeTab],
     queryFn: () =>
-      getNotification({ page, search: debouncedSearch, activeTab }),
+      getNotification({ page, search: query, activeTab }),
     keepPreviousData: true,
     staleTime: 1000 * 60 * 5,
   });
 
-  // Reset page to 1 when search or type filter changes
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch, activeTab]);
-
   const handlePageChange = (newPage) => {
     if (newPage >= 1 && newPage <= data?.pagination?.totalPages) {
-      setPage(newPage);
+      update({ page: newPage > 1 ? newPage : "" });
     }
   };
+  useClampPage(page, data?.pagination?.totalPages, update);
   const handleDelete = async () => {
     setIsDeleteLoading(true);
     try {

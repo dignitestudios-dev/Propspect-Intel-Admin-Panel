@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, Search, Eye, Trash2, Upload, Plus, Download, Pencil, Trophy } from "lucide-react";
+import { Search, Eye, Trash2, Upload, Plus, Download, Pencil, Trophy } from "lucide-react";
 import { useNavigate } from "react-router";
 import AddAthleteModal from "../../components/athlete/AddAthleteModal";
 import AthleteAiModal from "../../components/athlete/AthleteAiModal";
@@ -27,21 +27,9 @@ import EmptyState from "../../ui/EmptyState";
 import Segmented from "../../ui/Segmented";
 import { TABLE, THEAD, TH, TR, TD } from "../../ui/table";
 import Highlight from "../../ui/Highlight";
-const POSITIONS = [
-  "Quarterback",
-  "Running Back",
-  "Wide Receiver",
-  "Tight End",
-  "Offensive Line",
-  "Defensive Line",
-  "Linebacker",
-  "Defensive Back",
-  "Athlete",
-  "Specialist",
-];
-const NO_FILTERS = { gradYear: "", positions: [], minAge: "", maxAge: "", hasRequests: "" };
-const FIELD =
-  "mt-1.5 h-9 w-full rounded-lg border border-ink-900/[0.12] bg-white/80 px-2.5 text-[13px] text-ink focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20";
+import AthleteFilters from "../../components/athlete/AthleteFilters";
+import useListParams, { useClampPage, useSearchBox } from "../../lib/listParams";
+
 export default function Atheletes() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
@@ -50,31 +38,39 @@ export default function Atheletes() {
   const [aiModal, setAiModal] = useState(false);
   const [isDelete, setIsDelete] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const [tabs, setTabs] = useState("All");
-  const debouncedSearch = useDebounce(search, 500);
-  const [filterOpen, setFilterOpen] = useState(false);
+  const { get, pageOf, update } = useListParams();
+  const page = pageOf();
+  const query = get("q");
+  const [search, setSearch] = useSearchBox(query, update);
+  const tabs = get("status", "All");
   const [selectedIds, setSelectedIds] = useState([]);
   const [archiveLoading, setArchiveLoading] = useState(false);
   const [csvLoading, setCsvLoading] = useState(false);
   const [csvExportLoading, setCsvExportLoading] = useState(false);
   const [isDeleteLoading, setIsDeleteLoading] = useState(false);
   const [templateLoading, setTemplateLoading] = useState(false);
-  // `draft` is what the filter panel shows; `filters` is what has been applied to the table.
-  const [draft, setDraft] = useState(NO_FILTERS);
-  const [filters, setFilters] = useState(NO_FILTERS);
-  const filterCount = [filters.gradYear, filters.positions.length, filters.minAge || filters.maxAge, filters.hasRequests].filter(Boolean).length;
+  const filters = {
+    positions: get("position") ? get("position").split(",") : [],
+    minAge: get("minAge"),
+    maxAge: get("maxAge"),
+    hasRequests: get("requests"),
+    gradYear: get("year"),
+  };
+  const filtered = Object.values(filters).some((v) => v.length > 0);
+  // Typing an age waits for a pause before the list reloads.
+  const minAge = useDebounce(filters.minAge, 500);
+  const maxAge = useDebounce(filters.maxAge, 500);
+  const queryFilters = { ...filters, minAge, maxAge };
   const [uploaded, setUploaded] = useState(false);
 
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["athelete", page, debouncedSearch, tabs, filters],
+    queryKey: ["athelete", page, query, tabs, queryFilters],
     queryFn: () =>
       getAthelete({
         page,
-        search: debouncedSearch,
+        search: query,
         active: tabs === "Active" ? true : tabs === "Archived" ? false : "all",
-        ...filters,
+        ...queryFilters,
       }),
     keepPreviousData: true,
     staleTime: 1000 * 60 * 5,
@@ -93,32 +89,27 @@ export default function Atheletes() {
 
   const handlePageChange = (newPage) => {
     if (newPage >= 1 && newPage <= data?.pagination?.totalPages) {
-      setPage(newPage);
+      update({ page: newPage > 1 ? newPage : "" });
     }
   };
 
-  const setField = (key, value) => setDraft((prev) => ({ ...prev, [key]: value }));
-  const togglePosition = (p) =>
-    setField("positions", draft.positions.includes(p) ? draft.positions.filter((x) => x !== p) : [...draft.positions, p]);
-  const handleApplyFilter = () => {
-    const { minAge, maxAge } = draft;
-    if (minAge && maxAge && Number(minAge) > Number(maxAge)) {
-      ErrorToast("Minimum age can't be more than maximum age");
-      return;
-    }
-    setFilters(draft);
-    setPage(1);
-    setSelectedIds([]);
-    setFilterOpen(false);
-  };
-  const handleResetFilter = () => {
-    setDraft(NO_FILTERS);
-    setFilters(NO_FILTERS);
-    setPage(1);
+  const handleFilterChange = (next) => {
+    update(
+      {
+        position: next.positions.join(","),
+        minAge: next.minAge,
+        maxAge: next.maxAge,
+        requests: next.hasRequests,
+        year: next.gradYear,
+        page: "",
+      },
+      { replace: true },
+    );
     setSelectedIds([]);
   };
+  useClampPage(page, data?.pagination?.totalPages, update);
   const handleTabChange = (tab) => {
-    setTabs(tab);
+    update({ status: tab === "All" ? "" : tab, page: "" });
 
     queryClient.invalidateQueries({
       queryKey: ["athelete"],
@@ -390,94 +381,6 @@ export default function Atheletes() {
             )}
 
             <div className="relative">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setFilterOpen(!filterOpen)}
-                aria-expanded={filterOpen}
-              >
-                Filter{filterCount ? ` · ${filterCount}` : ""}
-                <ChevronDown className="h-3.5 w-3.5" />
-              </Button>
-
-              {filterOpen && (
-                <div className="glass-menu absolute right-0 z-50 mt-2 max-h-[70vh] w-72 space-y-4 overflow-y-auto p-4">
-                  <fieldset>
-                    <legend className="text-[13px] font-medium text-ink-700">Position</legend>
-                    <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      {POSITIONS.map((p) => {
-                        const on = draft.positions.includes(p);
-                        return (
-                          <button
-                            key={p}
-                            type="button"
-                            aria-pressed={on}
-                            onClick={() => togglePosition(p)}
-                            className={`h-7 rounded-full border px-2.5 text-xs font-medium transition-colors ${on ? "border-signal bg-signal/10 text-signal" : "border-ink-900/[0.12] bg-white/80 text-ink-600 hover:bg-white"}`}
-                          >
-                            {p}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </fieldset>
-
-                  <fieldset>
-                    <legend className="text-[13px] font-medium text-ink-700">Age</legend>
-                    <div className="grid grid-cols-2 gap-2">
-                      {[
-                        ["minAge", "From"],
-                        ["maxAge", "To"],
-                      ].map(([key, label]) => (
-                        <input
-                          key={key}
-                          type="number"
-                          min="1"
-                          max="99"
-                          placeholder={label}
-                          aria-label={`Age ${label.toLowerCase()}`}
-                          value={draft[key]}
-                          onChange={(e) => setField(key, e.target.value.replace(/\D/g, "").slice(0, 2))}
-                          className={FIELD}
-                        />
-                      ))}
-                    </div>
-                  </fieldset>
-
-                  <label className="block text-[13px] font-medium text-ink-700">
-                    Requests
-                    <select value={draft.hasRequests} onChange={(e) => setField("hasRequests", e.target.value)} className={FIELD}>
-                      <option value="">All</option>
-                      <option value="true">With requests</option>
-                      <option value="false">Without requests</option>
-                    </select>
-                  </label>
-
-                  <label className="block text-[13px] font-medium text-ink-700">
-                    Grad year
-                    <select value={draft.gradYear} onChange={(e) => setField("gradYear", e.target.value)} className={FIELD}>
-                      <option value="">All</option>
-                      {Array.from({ length: 5 }, (_, i) => (
-                        <option key={i} value={(2027 + i).toString()}>
-                          {2027 + i}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <div className="flex justify-between gap-2 pt-1">
-                    <Button variant="secondary" size="sm" onClick={handleResetFilter}>
-                      Reset
-                    </Button>
-                    <Button variant="primary" size="sm" onClick={handleApplyFilter}>
-                      Apply
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
               <input
                 type="search"
@@ -489,6 +392,10 @@ export default function Atheletes() {
               />
             </div>
           </div>
+        </div>
+
+        <div className="border-b border-ink-900/10 px-4 py-3">
+          <AthleteFilters filters={filters} onChange={handleFilterChange} />
         </div>
 
         <div className="overflow-x-auto">
@@ -533,7 +440,7 @@ export default function Atheletes() {
                 <tr>
                   <td colSpan="7">
                     <EmptyState icon={Trophy} title="No athletes found">
-                      {search || filterCount ? "Try a different search or clear the filter." : "Add an athlete to get started."}
+                      {search || filtered ? "Try a different search or clear the filter." : "Add an athlete to get started."}
                     </EmptyState>
                   </td>
                 </tr>
@@ -559,7 +466,7 @@ export default function Atheletes() {
                       <div className="flex items-center gap-3">
                         <Avatar src={athlete?.basicInfo?.image || Emptyimg} name={athlete?.basicInfo?.name} size="sm" />
                         <span className="block max-w-[170px] truncate font-medium text-ink">
-                          <Highlight text={athlete?.basicInfo?.name || "N/A"} query={debouncedSearch} />
+                          <Highlight text={athlete?.basicInfo?.name || "N/A"} query={query} />
                         </span>
                       </div>
                     </td>

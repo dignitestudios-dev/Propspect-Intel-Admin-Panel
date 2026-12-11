@@ -14,7 +14,7 @@ import { getSchool } from "../../lib/query/queryFn";
 import axiosinstance from "../../axios";
 import { ErrorToast, SuccessToast } from "../../components/global/Toaster";
 import Pagination from "../../components/global/Pagination";
-import useDebounce from "../../lib/store/hook";
+import useListParams, { useClampPage, useSearchBox } from "../../lib/listParams";
 
 // 12 divides evenly into the 2, 3 and 4 column layouts, so the last row is always full.
 const PAGE_SIZE = 12;
@@ -27,19 +27,20 @@ export default function SchoolManagement() {
   const [isSuccess, setIsSuccess] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteId, setDeleteId] = useState('')
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState("");
-  const [sortByName, setSortByName] = useState(false);
-  const debouncedSearch = useDebounce(search, 500);
+  const { get, pageOf, update } = useListParams();
+  const page = pageOf();
+  const query = get("q");
+  const [search, setSearch] = useSearchBox(query, update);
+  const sortByName = get("sort") === "name";
   const [subject, setSubject] = useState(editMode?.name || '');
   const [logo, setLogo] = useState(editMode?.logo ? { src: editMode.logo, name: "Logo.png", size: "2 mb" } : null);
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["school", page, debouncedSearch, sortByName, PAGE_SIZE],
+    queryKey: ["school", page, query, sortByName, PAGE_SIZE],
     queryFn: () =>
       getSchool({
         page,
         itemsPerPage: PAGE_SIZE,
-        search: debouncedSearch,
+        search: query,
         sort: sortByName,
       }),
     keepPreviousData: true,
@@ -67,9 +68,10 @@ export default function SchoolManagement() {
   }
   const handlePageChange = (newPage) => {
     if (newPage >= 1 && newPage <= data?.pagination?.totalPages) {
-      setPage(newPage);
+      update({ page: newPage > 1 ? newPage : "" });
     }
   };
+  useClampPage(page, data?.pagination?.totalPages, update);
   useEffect(() => {
     if (editMode) {
       setSubject(editMode.name || "");
@@ -107,8 +109,7 @@ export default function SchoolManagement() {
               label="Sort by name (A-Z)"
               checked={sortByName}
               onChange={(e) => {
-                setSortByName(e.target.checked);
-                setPage(1);
+                update({ sort: e.target.checked ? "name" : "", page: "" });
               }}
             />
             <div className="relative">
@@ -203,7 +204,7 @@ export default function SchoolManagement() {
       {addSchoolModal && (
         <CreateSchoolModal
           editMode={editMode}
-          setPage={setPage}
+          setPage={() => update({ page: "" })}
           isOpen={addSchoolModal}
           onNext={() => {
             setAddSchoolModal(false);

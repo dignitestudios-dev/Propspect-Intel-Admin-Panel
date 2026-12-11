@@ -14,7 +14,6 @@ import TableSkeleton from "../../components/global/TableSkeleton";
 import axiosinstance from "../../axios";
 import { ErrorToast } from "../../components/global/Toaster";
 import Pagination from "../../components/global/Pagination";
-import useDebounce from "../../lib/store/hook";
 import StatsSkeleton from "../../components/global/StatsSkeleton";
 import { Logo, prospectLogo } from "../../assets/export";
 import Section, { PageHeader } from "../../ui/Section";
@@ -24,6 +23,7 @@ import Button from "../../ui/Button";
 import Dialog from "../../ui/Dialog";
 import EmptyState from "../../ui/EmptyState";
 import { TABLE, THEAD, TH, TR, TD } from "../../ui/table";
+import useListParams, { useClampPage, useSearchBox } from "../../lib/listParams";
 
 /** One timeline entry. Its rail segment draws down to the next entry the first time it scrolls into view. */
 function TimelineRow({ isLast, children }) {
@@ -79,7 +79,6 @@ export default function Users() {
   const containerRef = useRef(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
-  const [search, setSearch] = useState("");
   const [editUser, setEditUser] = useState(null);
   const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false);
   const [userStatus, setUserStatus] = useState("Active");
@@ -87,8 +86,10 @@ export default function Users() {
   const [isSuccess, setIsSuccess] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
-  const [page, setPage] = useState(1);
-  const debouncedSearch = useDebounce(search, 500);
+  const { get, pageOf, update } = useListParams();
+  const page = pageOf();
+  const query = get("q");
+  const [search, setSearch] = useSearchBox(query, update);
   const [successType, setSuccessType] = useState("");
   const [cursorId, setCursorId] = useState("");
   const [loadingMore, setLoadingMore] = useState(false);
@@ -102,8 +103,8 @@ export default function Users() {
   };
 
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["users", page, debouncedSearch],
-    queryFn: () => getUsers({ page, search: debouncedSearch }),
+    queryKey: ["users", page, query],
+    queryFn: () => getUsers({ page, search: query }),
     keepPreviousData: true,
     staleTime: 1000 * 60 * 5,
   });
@@ -173,11 +174,6 @@ export default function Users() {
     }
   }, [selectedUser?._id]);
 
-  // Reset page to 1 when search changes
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch]);
-
   const handleScroll = () => {
     if (!containerRef.current || loadingMore || !hasMore || userActivityLoading)
       return;
@@ -204,9 +200,10 @@ export default function Users() {
   };
   const handlePageChange = (newPage) => {
     if (newPage >= 1 && newPage <= data?.pagination?.totalPages) {
-      setPage(newPage);
+      update({ page: newPage > 1 ? newPage : "" });
     }
   };
+  useClampPage(page, data?.pagination?.totalPages, update);
 
   return (
     <div className="w-full space-y-5">

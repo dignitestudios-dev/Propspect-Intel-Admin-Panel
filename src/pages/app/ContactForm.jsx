@@ -19,11 +19,16 @@ import StatsSkeleton from "../../components/global/StatsSkeleton";
 import axiosinstance from "../../axios";
 import { ErrorToast, SuccessToast } from "../../components/global/Toaster";
 import Pagination from "../../components/global/Pagination";
+import useListParams, { useClampPage, useSearchBox } from "../../lib/listParams";
 
 
 const ContactForm = () => {
   const queryClient = useQueryClient()
-  const [activeTab, setActiveTab] = useState("All");
+  const { get, pageOf, update } = useListParams();
+  const activeTab = get("tab", "All");
+  const page = pageOf();
+  const query = get("q");
+  const [search, setSearch] = useSearchBox(query, update);
   const [viewMessage, setViewMessage] = useState(false);
   const [replyMessage, setReplyMessage] = useState(false);
   const [isDelete, setIsDelete] = useState(false);
@@ -31,8 +36,6 @@ const ContactForm = () => {
   const [isSuccess, setIsSuccess] = useState(false);
   const [selectedId, setSelectedId] = useState('')
   const [deleteloading, setDeleteLoading] = useState(false)
-  const [search, setSearch] = useState('')
-  const [page, setPage] = useState(1)
 
   const { data: contactstats, isLoading: contactStatsLoading, refetch: fetchStats } = useQuery({
     queryKey: ["contactstats"],
@@ -42,8 +45,8 @@ const ContactForm = () => {
 
   });
   const { data, isLoading, refetch } = useQuery({
-    queryKey: ["contact", search, activeTab, page],
-    queryFn: () => getContact({ search, activeTab, page }),
+    queryKey: ["contact", query, activeTab, page],
+    queryFn: () => getContact({ search: query, activeTab, page }),
     keepPreviousData: true,
     staleTime: 1000 * 60 * 5,
 
@@ -66,7 +69,7 @@ const ContactForm = () => {
       if (response?.status === 200 || response?.status === 201) {
         SuccessToast(response?.data?.message)
         setIsDelete(false)
-        queryClient.refetchQueries(["contact", search, "All"])
+        queryClient.refetchQueries(["contact", query, "All"])
         fetchStats()
       }
     } catch (err) {
@@ -78,14 +81,15 @@ const ContactForm = () => {
 
 
   const handleTabChange = (tab) => {
-    setActiveTab(tab)
+    update({ tab: tab === "All" ? "" : tab, page: "" })
 
   }
   const handlePageChange = (newPage) => {
     if (newPage >= 1 && newPage <= data?.pagination?.totalPages) {
-      setPage(newPage);
+      update({ page: newPage > 1 ? newPage : "" });
     }
   };
+  useClampPage(page, data?.pagination?.totalPages, update);
   return (
     <div className="w-full space-y-5">
       <PageHeader title="Contact queries" description="Manage and respond to customer inquiries." />

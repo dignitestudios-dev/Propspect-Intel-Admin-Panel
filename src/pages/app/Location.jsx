@@ -8,14 +8,14 @@ import { getLoggedUser, getTopLocation } from "../../lib/query/queryFn";
 import { useQuery } from "@tanstack/react-query";
 import StatsSkeleton from "../../components/global/StatsSkeleton";
 import TableSkeleton from "../../components/global/TableSkeleton";
-import { useState } from "react";
 import Pagination from "../../components/global/Pagination";
-import useDebounce from "../../lib/store/hook";
+import useListParams, { useClampPage, useSearchBox } from "../../lib/listParams";
 
 export default function Location() {
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
-  const debouncedSearch = useDebounce(search, 500);
+  const { get, pageOf, update } = useListParams();
+  const page = pageOf();
+  const query = get("q");
+  const [search, setSearch] = useSearchBox(query, update);
   const { data, isLoading, refetch, isFetching } = useQuery({
     queryKey: ["locationstates"],
     queryFn: getTopLocation,
@@ -24,17 +24,18 @@ export default function Location() {
 
   });
   const { data: LoggedUser, isLoading: LoggedUserLoading, refetch: LoggedUserRefetch, isFetching: LoggedUserFetching, } = useQuery({
-    queryKey: ["logedUser", page, debouncedSearch],
-    queryFn: () => getLoggedUser({ page, search: debouncedSearch }),
+    queryKey: ["logedUser", page, query],
+    queryFn: () => getLoggedUser({ page, search: query }),
     keepPreviousData: true,
     staleTime: 1000 * 60 * 5,
 
   });
   const handlePageChange = (newPage) => {
     if (newPage >= 1 && newPage <= LoggedUser?.pagination?.totalPages) {
-      setPage(newPage);
+      update({ page: newPage > 1 ? newPage : "" });
     }
   };
+  useClampPage(page, LoggedUser?.pagination?.totalPages, update);
   const isRefreshing = isFetching || LoggedUserFetching;
   const handleRefresh = () => {
     if (isRefreshing) return;
