@@ -249,6 +249,7 @@ export default function AthleteDetails() {
           <Section title="Basic information">
             <div className="grid grid-cols-1 gap-3 text-sm md:grid-cols-2 lg:grid-cols-3">
               <Info label="Phone" value={`${formatPhoneNumber(athlete?.basicInfo?.phone) || "N/A"}`} />
+              <Info label="Hometown" value={athlete?.basicInfo?.hometown || "N/A"} />
               <Info label="State" value={athlete?.basicInfo?.state || "N/A"} />
               <Info label="Date of Birth" value={formatDate(athlete?.basicInfo?.dob) || "N/A"} />
             </div>
@@ -339,7 +340,7 @@ export default function AthleteDetails() {
 }
 
 const Info = ({ label, value }) => {
-  const icons = { Phone, State: MapPin, "Date of Birth": Calendar };
+  const icons = { Phone, Hometown: MapPin, State: MapPin, "Date of Birth": Calendar };
   const IconComponent = icons[label];
 
   return (

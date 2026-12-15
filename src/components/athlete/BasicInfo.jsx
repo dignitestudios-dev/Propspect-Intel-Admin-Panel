@@ -121,18 +121,7 @@ export default function BasicInfo({ setSubmit, onNext }) {
     setSubmit(() => formik.submitForm);
   }, [formik.submitForm]);
 
-  const cityStateMap = [];
-
-  Object.entries(citiesData).forEach(([state, cities]) => {
-    cities.forEach((city) => {
-      cityStateMap.push({ city, state });
-    });
-  });
-
   const states = Object.keys(citiesData);
-  const filteredCities = formik.values.state
-    ? citiesData[formik.values.state] || []
-    : cityStateMap.map((item) => item.city);
 
   // useEffect(() => {
   //   if (basicInfo?.committedCollege && data?.data) {
@@ -257,15 +246,6 @@ export default function BasicInfo({ setSubmit, onNext }) {
                 onChange={(e) => {
                   const selectedState = e.target.value;
                   formik.setFieldValue("state", selectedState);
-                  // If hometown is set and not in the selected state, reset it
-                  if (formik.values.hometown) {
-                    const cityInState = citiesData[selectedState]?.includes(
-                      formik.values.hometown,
-                    );
-                    if (!cityInState) {
-                      formik.setFieldValue("hometown", "");
-                    }
-                  }
                 }}
                 onBlur={formik.handleBlur}
                 className="w-full outline-none text-sm bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
@@ -285,45 +265,7 @@ export default function BasicInfo({ setSubmit, onNext }) {
               </span>
             )}
           </div>
-          {/* <div className="flex flex-col gap-1">
-            <div className="bg-white/70 rounded-xl px-4 py-3 border border-ink-900/[0.12]">
-              <label className="text-xs text-ink-400">Hometown</label>
-
-              <select
-                name="hometown"
-                value={formik.values.hometown}
-                onChange={(e) => {
-                  const selectedCity = e.target.value;
-
-                  formik.setFieldValue("hometown", selectedCity);
-
-                  const found = cityStateMap.find(
-                    (c) => c.city === selectedCity,
-                  );
-
-                  if (found) {
-                    formik.setFieldValue("state", found.state);
-                  }
-                }}
-                onBlur={formik.handleBlur}
-                className="w-full outline-none text-sm bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
-              >
-                <option value="">Select City</option>
-                {filteredCities.map((city, i) => (
-                  <option key={i} value={city}>
-                    {city}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {formik.touched.hometown && formik.errors.hometown && (
-              <span className="text-red-600 text-xs">
-                {formik.errors.hometown}
-              </span>
-            )}
-          </div> */}
-          {/* <InputField label="Hometown" name="hometown" formik={formik} /> */}
+          <InputField label="Hometown" name="hometown" maxLength={100} formik={formik} />
           {/* <InputField label="Contact Email" name="email" type="email" formik={formik} /> */}
 
           <div className="flex flex-col gap-1">
