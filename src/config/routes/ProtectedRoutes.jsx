@@ -11,6 +11,7 @@ const AthleteInterests = lazy(() => import("../../pages/app/AthleteInterests"));
 const FiltersAnalytics = lazy(() => import("../../pages/app/FiltersAnalytics"));
 const SchoolManagement = lazy(() => import("../../pages/app/SchoolManagement"));
 const ContactForm = lazy(() => import("../../pages/app/ContactForm"));
+const EmailLogs = lazy(() => import("../../pages/app/EmailLogs"));
 
 export const ProtectedRoutes = [
   { path: "dashboard", element: <Dashboard /> },
@@ -25,4 +26,5 @@ export const ProtectedRoutes = [
   { path: "analytic", element: <FiltersAnalytics /> },
   { path: "school-management", element: <SchoolManagement /> },
   { path: "contact-form", element: <ContactForm /> },
+  { path: "email-logs", element: <EmailLogs /> },
 ];

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowLeft, Download, Pencil, Trash2, Archive, ArchiveRestore, Users, User, Heart, TrendingUp, Phone, MapPin, Calendar } from "lucide-react";
+import { ArrowLeft, Download, Pencil, Trash2, Archive, ArchiveRestore, Users, User, Heart, TrendingUp, Phone, MapPin, Calendar, Mail } from "lucide-react";
 import Section from "../../ui/Section";
 import Badge from "../../ui/Badge";
 import Avatar from "../../ui/Avatar";
@@ -32,6 +32,7 @@ import DeleteModal from "../../components/global/DeleteModal";
 import DetailPageSkeleton from "../../components/global/DetailPageSkeleton";
 import { Emptyimg } from "../../assets/export";
 import { listPath } from "../../lib/listParams";
+import AthleteEmailLogs from "../../components/app/EmailLogs/AthleteEmailLogs";
 
 export default function AthleteDetails() {
   const { id } = useParams();
@@ -43,6 +44,7 @@ export default function AthleteDetails() {
   const [archiveLoading, setArchiveLoading] = useState(false);
   const [isDeleteLoading, setIsDeleteLoading] = useState(false);
   const [isDelete, setIsDelete] = useState(false);
+  const [showEmailLogs, setShowEmailLogs] = useState(false);
   const navigate = useNavigate();
 
   const {
@@ -208,6 +210,10 @@ export default function AthleteDetails() {
                 <Users className="h-4 w-4" />
                 Change Requests ({athlete?.basicInfo?.intrestCount || 0})
               </Button>
+              <Button variant="secondary" onClick={() => setShowEmailLogs(true)}>
+                <Mail className="h-4 w-4" />
+                Email logs
+              </Button>
               <Button variant="secondary" onClick={handleBulkArchive} disabled={archiveLoading}>
                 {athlete?.isActive ? <Archive className="h-4 w-4" /> : <ArchiveRestore className="h-4 w-4" />}
                 {archiveLoading ? "Processing..." : athlete?.isActive ? "Archive" : "Unarchive"}
@@ -322,6 +328,8 @@ export default function AthleteDetails() {
           </div>
         </>
       )}
+
+      <AthleteEmailLogs key={id} athleteId={id} open={showEmailLogs} onClose={() => setShowEmailLogs(false)} />
 
       {isDelete && (
         <DeleteModal

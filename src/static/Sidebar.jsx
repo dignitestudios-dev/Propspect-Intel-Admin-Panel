@@ -7,6 +7,7 @@ import {
   BarChart3,
   GraduationCap,
   MessageSquareText,
+  Mail,
 } from "lucide-react";
 
 // Navigation for the admin sidebar. `link` values are the real routes: do not rename.
@@ -20,4 +21,5 @@ export const sidebarData = [
   { title: "Filter Analytics", icon: BarChart3, link: "/app/analytic" },
   { title: "School Management", icon: GraduationCap, link: "/app/school-management" },
   { title: "Contact Form", icon: MessageSquareText, link: "/app/contact-form" },
+  { title: "Email Logs", icon: Mail, link: "/app/email-logs" },
 ];

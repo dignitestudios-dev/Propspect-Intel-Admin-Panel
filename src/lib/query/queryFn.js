@@ -195,3 +195,18 @@ export const getContactCount = async () => {
   const res = await axiosinstance.get(`/contact/counts`);
   return res.data;
 };
+
+// "Email this profile" send logs. userId: what that user sent. athleteId: who sent that profile.
+export const getEmailLogs = async ({ page = 1, limit = 10, status = "", recipient = "", userId = "", athleteId = "" }) => {
+  let url = "/athlete/admin/profile-email-logs";
+  if (userId) url = `/athlete/admin/users/${userId}/profile-email-logs`;
+  if (athleteId) url = `/athlete/admin/athletes/${athleteId}/profile-email-logs`;
+  const res = await axiosinstance.get(url, {
+    params: { page, limit, ...(status && { status }), ...(recipient && { recipient }) },
+  });
+  return res.data;
+};
+export const getEmailLog = async (id) => {
+  const res = await axiosinstance.get(`/athlete/admin/profile-email-logs/${id}`);
+  return res.data.data;
+};

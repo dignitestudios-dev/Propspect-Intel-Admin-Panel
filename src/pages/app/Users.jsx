@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { Monitor, Pencil, Trash2, Plus, Search, Users as UsersIcon } from "lucide-react";
+import { Monitor, Pencil, Trash2, Plus, Search, Users as UsersIcon, Mail } from "lucide-react";
 import AddUserModal from "../../components/app/User/AddUserModal";
 import DeleteModal from "../../components/global/DeleteModal";
 import SuccessModal from "../../components/global/SuccessModal";
@@ -23,6 +23,7 @@ import Button from "../../ui/Button";
 import Dialog from "../../ui/Dialog";
 import EmptyState from "../../ui/EmptyState";
 import { TABLE, THEAD, TH, TR, TD } from "../../ui/table";
+import UserEmailLogs from "../../components/app/EmailLogs/UserEmailLogs";
 import useListParams, { useClampPage, useSearchBox } from "../../lib/listParams";
 
 /** One timeline entry. Its rail segment draws down to the next entry the first time it scrolls into view. */
@@ -80,6 +81,7 @@ export default function Users() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const [editUser, setEditUser] = useState(null);
+  const [emailUser, setEmailUser] = useState(null);
   const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false);
   const [userStatus, setUserStatus] = useState("Active");
   const [isDelete, setIsDelete] = useState(false);
@@ -322,6 +324,15 @@ export default function Users() {
                         <Button
                           variant="ghost"
                           size="icon-sm"
+                          onClick={() => setEmailUser(user)}
+                          aria-label={`View email logs for ${user?.name}`}
+                          title="View email logs"
+                        >
+                          <Mail className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
                           onClick={() => {
                             setEditUser(user);
                             setIsAddUserModalOpen(true);
@@ -459,6 +470,8 @@ export default function Users() {
           {loadingMore && <p className="py-2 text-center text-xs text-ink-500">Loading more...</p>}
         </div>
       </Dialog>
+
+      <UserEmailLogs user={emailUser} onClose={() => setEmailUser(null)} />
 
       {isDelete && (
         <DeleteModal
